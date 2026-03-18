@@ -434,14 +434,6 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
         headers = buffer[:header_end].decode("utf-8")
         content_length = None
 
-        for line in headers.split("\r\n"):
-            if line.startswith("Content-Length:"):
-                try:
-                    content_length = int(line.split(":")[1].strip())
-                except (IndexError, ValueError):
-                    logger.error(f"Invalid Content-Length header: {line}")
-                    return None, buffer[header_end + 4 :]
-
         if content_length is None:
             logger.error("Missing Content-Length header")
             return None, buffer[header_end + 4 :]
