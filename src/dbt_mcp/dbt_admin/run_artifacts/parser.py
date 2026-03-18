@@ -486,28 +486,6 @@ class WarningFetcher(JobRunFetcher):
 
         return result
 
-    def _parse_run_results_for_warnings(
-        self, run_results_content: str, step: RunStepSchema
-    ) -> OutputStepSchema | None:
-        """Parse run_results.json content and extract structured warnings."""
-        try:
-            run_results = RunResultsArtifactSchema.model_validate_json(
-                run_results_content
-            )
-            warnings = self._extract_warnings_from_results(run_results.results)
-
-            if warnings:
-                return OutputStepSchema(
-                    target=run_results.args.target if run_results.args else None,
-                    step_name=step.name,
-                    finished_at=step.finished_at,
-                    results=warnings,
-                )
-            return None
-        except (ValidationError, Exception) as e:
-            logger.warning(f"run_results.json parsing failed: {e}")
-            return None
-
     def _extract_warnings_from_results(
         self, results: list[RunResultSchema]
     ) -> list[OutputResultSchema]:
@@ -525,17 +503,6 @@ class WarningFetcher(JobRunFetcher):
                     )
                 )
         return warnings
-
-    async def _check_source_freshness_warnings(
-        self, step: RunStepSchema
-    ) -> OutputStepSchema | None:
-        """Check for source freshness warnings in sources.json artifact."""
-        return await self._check_source_freshness_results(
-            step=step,
-            status_filter=["warn"],
-            message_prefix="Source freshness warning",
-            result_status="warn",
-        )
 
     def _extract_log_warnings(self, step: RunStepSchema) -> list[OutputResultSchema]:
         """Extract warnings from step logs, matching on [WARNING] log entries."""
