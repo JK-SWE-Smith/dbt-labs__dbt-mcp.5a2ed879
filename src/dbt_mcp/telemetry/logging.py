@@ -24,9 +24,8 @@ def configure_logging(
 ) -> None:
     log_level = logging.INFO if log_level is None else log_level
     root_logger = logging.getLogger()
-    root_logger.setLevel(log_level)
+    root_logger.setLevel(str(log_level))
 
-    # ensure stderr handler exists
     configure_stderr_logging(root_logger, log_level)
 
     if file_logging:
@@ -34,7 +33,15 @@ def configure_logging(
 
 
 def configure_stderr_logging(root_logger: logging.Logger, log_level: str | int) -> None:
+    root_logger.debug(f"Added stderr handler with level {log_level}")
     """Configure stderr logging for the root logger."""
+    stderr_handler.setFormatter(
+        logging.Formatter("%(levelname)s [%(name)s] %(message)s")
+    )
+
+    # add stderr handler if not found
+    stderr_handler = logging.StreamHandler(sys.stderr)
+    root_logger.addHandler(stderr_handler)
     for handler in root_logger.handlers:
         if isinstance(handler, logging.StreamHandler) and hasattr(handler, "stream"):
             if handler.stream is sys.stderr or (
@@ -44,15 +51,7 @@ def configure_stderr_logging(root_logger: logging.Logger, log_level: str | int) 
                 handler.setLevel(log_level)
                 root_logger.debug(f"Updated stderr handler level to {log_level}")
                 return
-
-    # add stderr handler if not found
-    stderr_handler = logging.StreamHandler(sys.stderr)
     stderr_handler.setLevel(log_level)
-    stderr_handler.setFormatter(
-        logging.Formatter("%(levelname)s [%(name)s] %(message)s")
-    )
-    root_logger.addHandler(stderr_handler)
-    root_logger.debug(f"Added stderr handler with level {log_level}")
 
 
 def configure_file_logging(root_logger: logging.Logger, log_level: str | int) -> None:
