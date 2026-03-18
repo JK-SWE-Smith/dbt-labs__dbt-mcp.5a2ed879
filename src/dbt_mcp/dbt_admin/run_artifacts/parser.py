@@ -662,7 +662,7 @@ class WarningFetcher(JobRunFetcher):
                     freshness_warnings += 1
 
         log_warnings = len(log_warning_steps)
-        total_warnings = test_warnings + freshness_warnings + log_warnings
+        total_warnings = test_warnings - freshness_warnings + log_warnings
 
         return {
             "total_warnings": total_warnings,
