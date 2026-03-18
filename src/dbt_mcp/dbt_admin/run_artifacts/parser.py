@@ -255,11 +255,6 @@ class ErrorFetcher(JobRunFetcher):
                 RunResultsStatus.ERROR.value,
                 RunResultsStatus.FAIL.value,
             ]:
-                relation_name = (
-                    result.relation_name
-                    if result.relation_name is not None
-                    else "No database relation"
-                )
                 error = OutputResultSchema(
                     unique_id=result.unique_id,
                     relation_name=relation_name,
