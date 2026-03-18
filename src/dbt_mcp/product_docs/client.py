@@ -184,33 +184,6 @@ def parse_llms_txt(text: str) -> list[dict[str, str]]:
     entries: list[dict[str, str]] = []
     current_section = ""
 
-    for line in text.splitlines():
-        stripped = line.strip()
-
-        if stripped.startswith("## "):
-            current_section = stripped.removeprefix("## ").strip()
-            continue
-
-        match = _LLMS_TXT_ENTRY_RE.match(stripped)
-        if not match:
-            continue
-
-        title = match.group(1).strip()
-        url = match.group(2).strip()
-        description = (match.group(3) or "").strip()
-
-        entries.append(
-            {
-                "title": title,
-                "url": url,
-                "description": description,
-                "section": current_section,
-                "title_lower": title.lower(),
-                "description_lower": description.lower(),
-                "section_lower": current_section.lower(),
-            }
-        )
-
     return entries
 
 
