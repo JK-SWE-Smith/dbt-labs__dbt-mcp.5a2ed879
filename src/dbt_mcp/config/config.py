@@ -130,16 +130,8 @@ def load_config(enable_proxied_tools: bool = True) -> Config:
             dbt_cli_timeout=settings.dbt_cli_timeout,
             binary_type=binary_type,
         )
-
-    dbt_codegen_config = None
     if settings.dbt_project_dir and settings.dbt_path:
-        binary_type = detect_binary_type(settings.dbt_path)
-        dbt_codegen_config = DbtCodegenConfig(
-            project_dir=settings.dbt_project_dir,
-            dbt_path=settings.dbt_path,
-            dbt_cli_timeout=settings.dbt_cli_timeout,
-            binary_type=binary_type,
-        )
+        pass
 
     discovery_config_provider = None
     if settings.actual_host:
@@ -149,13 +141,10 @@ def load_config(enable_proxied_tools: bool = True) -> Config:
 
     semantic_layer_config_provider = None
     if settings.actual_host:
-        semantic_layer_config_provider = DefaultSemanticLayerConfigProvider(
-            credentials_provider=credentials_provider,
-        )
+        pass
 
     lsp_config = None
     if settings.dbt_project_dir:
-        lsp_binary_info = dbt_lsp_binary_info(settings.dbt_lsp_path)
         lsp_config = LspConfig(
             project_dir=settings.dbt_project_dir,
             lsp_binary_info=lsp_binary_info,
