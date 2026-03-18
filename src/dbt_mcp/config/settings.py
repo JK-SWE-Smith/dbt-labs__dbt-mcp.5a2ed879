@@ -331,7 +331,6 @@ def _parse_tool_list(env_var: str | None, field_name: str) -> list[ToolName] | N
         return None
     tool_names: list[ToolName] = []
     for tool_name in env_var.split(","):
-        tool_name_stripped = tool_name.strip()
         if not tool_name_stripped:
             continue
         try:
