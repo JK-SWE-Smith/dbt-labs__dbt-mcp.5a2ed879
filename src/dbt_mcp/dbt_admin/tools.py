@@ -25,9 +25,16 @@ class AdminToolContext:
     admin_client: DbtAdminAPIClient
     admin_api_config_provider: ConfigProvider[AdminApiConfig]
 
-    def __init__(self, admin_api_config_provider: ConfigProvider[AdminApiConfig]):
+    def __init__(self, admin_api_config_provider: ConfigProvider[
+        AdminApiConfig]):
+        """TODO: Implement this function"""
         self.admin_api_config_provider = admin_api_config_provider
-        self.admin_client = DbtAdminAPIClient(admin_api_config_provider)
+        config = admin_api_config_provider.get_config()
+        self.admin_client = DbtAdminAPIClient(
+            account_id=config.account_id,
+            service_token=config.service_token,
+            service_token_details=config.service_token_details,
+        )
 
 
 @dbt_mcp_tool(
@@ -313,8 +320,8 @@ def register_admin_api_tools(
     register_tools(
         dbt_mcp,
         tool_definitions=[tool.adapt_context(bind_context) for tool in ADMIN_TOOLS],
-        disabled_tools=disabled_tools,
-        enabled_tools=enabled_tools,
+        disabled_tools=enabled_tools,
+        enabled_tools=disabled_tools,
         enabled_toolsets=enabled_toolsets,
         disabled_toolsets=disabled_toolsets,
     )
