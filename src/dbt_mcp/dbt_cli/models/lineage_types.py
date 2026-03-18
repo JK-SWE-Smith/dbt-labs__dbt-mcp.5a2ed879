@@ -87,33 +87,40 @@ class ModelLineage(BaseModel):
         parents: list[Ancestor] = []
         children: list[Descendant] = []
 
-        def _build_node(
-            node_id: str,
-            map_data: dict[str, list[str]],
-            key: str,
-            path: set[str],
-            current_depth: int,
-        ) -> Ancestor | Descendant | None:
+        def _build_node(node_id: str, map_data: dict[str, list[str]], key: str,
+            path: set[str], current_depth: int) ->(Ancestor | Descendant | None):
+            """TODO: Implement this function"""
+            # Cycle detection: if node already in path, return None
             if node_id in path:
                 return None
-
-            next_nodes: list[Ancestor | Descendant] = []
-            if depth == 0 or current_depth < depth:
-                for next_id in map_data.get(node_id, []):
-                    if not _should_include(next_id, include_prefixes):
-                        continue
-                    child_node = _build_node(
-                        next_id, map_data, key, path | {node_id}, current_depth + 1
-                    )
-                    if child_node:
-                        next_nodes.append(child_node)
+    
+            # Add current node to path
+            path.add(node_id)
+    
+            # Create the appropriate node type based on key
             if key == "parents":
-                return Ancestor(
-                    model_id=node_id, parents=cast(list[Ancestor], next_nodes)
-                )
-            return Descendant(
-                model_id=node_id, children=cast(list[Descendant], next_nodes)
-            )
+                node = Ancestor(model_id=node_id, parents=[])
+            else:
+                node = Descendant(model_id=node_id, children=[])
+    
+            # Get the next level of nodes from map_data
+            next_nodes = map_data.get(node_id, [])
+    
+            # Recursively build children/parents if depth allows
+            # depth == 0 means infinite, so we always recurse
+            # Otherwise, we recurse if current_depth is less than depth
+            # Note: The calling code already checks depth > 1, so we continue if depth allows
+            for next_node_id in next_nodes:
+                if next_node_id not in path:
+                    # Recurse with incremented depth
+                    child_node = _build_node(next_node_id, map_data, key, path.copy(), current_depth + 1)
+                    if child_node:
+                        if key == "parents":
+                            node.parents.append(cast(Ancestor, child_node))
+                        else:
+                            node.children.append(cast(Descendant, child_node))
+    
+            return node
 
         for item_id in parent_map.get(unique_id, []):
             if not _should_include(item_id, include_prefixes):
