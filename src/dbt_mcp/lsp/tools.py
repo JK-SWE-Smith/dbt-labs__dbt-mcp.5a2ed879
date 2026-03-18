@@ -51,20 +51,33 @@ async def list_lsp_tools(
 
     def call_with_lsp_client(func: Callable) -> Callable:
         """Call a function with the LSP connection manager."""
-
         @functools.wraps(func)
-        async def wrapper(*args, **kwargs) -> Any:
-            return await func(lspClientProvider, *args, **kwargs)
-
-        # remove the lsp_client argument from the signature
-        wrapper.__signature__ = inspect.signature(func).replace(  # type: ignore
-            parameters=[
-                param
-                for param in inspect.signature(func).parameters.values()
-                if param.name != "lsp_client_provider"
-            ]
-        )
-
+        async def wrapper(*args, **kwargs):
+            # Get lsp_client_provider from args or kwargs
+            lsp_client_provider = None
+        
+            # Check if first positional arg is the provider
+            if args and isinstance(args[0], LSPClientProvider):
+                lsp_client_provider = args[0]
+            elif 'lsp_client_provider' in kwargs:
+                lsp_client_provider = kwargs['lsp_client_provider']
+        
+            if lsp_client_provider is None:
+                raise ValueError("lsp_client_provider is required")
+        
+            # Get the actual LSP client
+            lsp_client = await lsp_client_provider.get_client()
+        
+            # Replace provider with client in the call
+            if args and isinstance(args[0], LSPClientProvider):
+                args = (lsp_client,) + args[1:]
+            else:
+                kwargs['lsp_client'] = lsp_client
+                if 'lsp_client_provider' in kwargs:
+                    del kwargs['lsp_client_provider']
+        
+            return await func(*args, **kwargs)
+    
         return wrapper
 
     return [
