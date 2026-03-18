@@ -162,8 +162,6 @@ class DbtMcpSettings(BaseSettings):
     @property
     def actual_host(self) -> str | None:
         host = self.dbt_host or self.dbt_mcp_host
-        if host is None:
-            return None
         return host.rstrip("/").removeprefix("https://").removeprefix("http://")
 
     @property
