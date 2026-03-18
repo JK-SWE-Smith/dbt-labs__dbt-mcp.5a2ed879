@@ -163,204 +163,218 @@ class JobRunFetcher:
 class ErrorFetcher(JobRunFetcher):
     """Parses dbt Cloud job run data to extract focused error information."""
 
-    async def analyze_run_errors(self) -> dict[str, Any]:
+    async def analyze_run_errors(self) ->dict[str, Any]:
         """Parse the run data and return all failed steps with their details."""
         try:
             run_details = RunDetailsSchema.model_validate(self.run_details)
             failed_steps = self._find_failed_steps(run_details)
-
             if run_details.is_cancelled:
-                error_result = self._create_error_result(
-                    message="Job run was cancelled",
-                    finished_at=run_details.finished_at,
-                )
-                return {"failed_steps": [error_result.model_dump()]}
-
+                error_result = self._create_error_result(message=
+                    'Job run was cancelled', finished_at=run_details.
+                    finished_at)
+                return {'failed_steps': [error_result.model_dump()]}
             if not failed_steps:
-                error_result = self._create_error_result("No failed step found")
-                return {"failed_steps": [error_result.model_dump()]}
-
-            # asyncio.gather to process steps in parallel
-            step_results = await asyncio.gather(
-                *[self._get_step_errors(step) for step in failed_steps],
-                return_exceptions=True,
-            )
-
+                error_result = self._create_error_result('No failed step found'
+                    )
+                return {'failed_steps': [error_result.model_dump()]}
+            step_results = await asyncio.gather(*[self._get_step_errors(
+                step) for step in failed_steps], return_exceptions=True)
             processed_steps: list[OutputStepSchema] = []
             for step_result in step_results:
                 if isinstance(step_result, BaseException):
-                    logger.warning(f"Error processing failed step: {step_result}")
+                    logger.warning(
+                        f'Error processing failed step: {step_result}')
                     continue
                 processed_steps.append(step_result)
-
-            return {"failed_steps": [step.model_dump() for step in processed_steps]}
-
+            return {'failed_steps': [step.model_dump() for step in
+                processed_steps]}
         except ValidationError as e:
-            logger.error(f"Schema validation failed for run {self.run_id}: {e}")
-            error_result = self._create_error_result(f"Validation failed: {e!s}")
-            return {"failed_steps": [error_result.model_dump()]}
+            logger.error(f'Schema validation failed for run {self.run_id}: {e}'
+                )
+            error_result = self._create_error_result(
+                f'Validation failed: {e!s}')
+            return {'failed_steps': [error_result.model_dump()]}
         except Exception as e:
-            logger.error(f"Error analyzing run {self.run_id}: {e}")
+            logger.error(f'Error analyzing run {self.run_id}: {e}')
             error_result = self._create_error_result(str(e))
-            return {"failed_steps": [error_result.model_dump()]}
+            return {'failed_steps': [error_result.model_dump()]}
 
-    def _find_failed_steps(self, run_details: RunDetailsSchema) -> list[RunStepSchema]:
+    def _find_failed_steps(self, run_details: RunDetailsSchema) ->list[
+        RunStepSchema]:
         """Find all failed steps in the run."""
-        failed_steps = []
-        for step in run_details.run_steps:
-            if step.status == STATUS_MAP[JobRunStatus.ERROR]:
-                failed_steps.append(step)
-        return failed_steps
+        return [
+            step
+            for step in run_details.run_steps
+            if step.status == STATUS_MAP[JobRunStatus.ERROR]
+        ]
 
-    async def _get_step_errors(self, failed_step: RunStepSchema) -> OutputStepSchema:
+    async def _get_step_errors(self, failed_step: RunStepSchema
+        ) ->OutputStepSchema:
         """Get simplified error information from failed step."""
-        run_results_content = await self._fetch_run_results_artifact(failed_step)
-
+        run_results_content = await self._fetch_run_results_artifact(
+            failed_step)
         if not run_results_content:
-            # Try to get structured errors from sources.json for source freshness checks
-            source_errors = await self._check_source_freshness_errors(failed_step)
+            source_errors = await self._check_source_freshness_errors(
+                failed_step)
             if source_errors:
                 return source_errors
-            # Fall back to truncated logs if no structured errors available
             return self._handle_artifact_error(failed_step)
-
         return self._parse_run_results(run_results_content, failed_step)
 
-    def _parse_run_results(
-        self, run_results_content: str, failed_step: RunStepSchema
-    ) -> OutputStepSchema:
+    def _parse_run_results(self, run_results_content: str, failed_step:
+        RunStepSchema) ->OutputStepSchema:
         """Parse run_results.json content and extract errors."""
         try:
             run_results = RunResultsArtifactSchema.model_validate_json(
-                run_results_content
-            )
+                run_results_content)
             errors = self._extract_errors_from_results(run_results.results)
 
-            return self._build_error_response(errors, failed_step, run_results.args)
-
-        except ValidationError as e:
-            logger.warning(f"run_results.json validation failed: {e}")
+            if errors:
+                return self._build_error_response(
+                    errors, failed_step, run_results.args)
             return self._handle_artifact_error(failed_step)
-        except Exception as e:
+        except (ValidationError, Exception) as e:
             logger.warning(f"run_results.json parsing failed: {e}")
             return self._handle_artifact_error(failed_step)
 
-    def _extract_errors_from_results(
-        self, results: list[RunResultSchema]
-    ) -> list[OutputResultSchema]:
+    def _extract_errors_from_results(self, results: list[RunResultSchema]
+        ) ->list[OutputResultSchema]:
         """Extract error results from run results."""
         errors = []
         for result in results:
-            if result.status in [
-                RunResultsStatus.ERROR.value,
-                RunResultsStatus.FAIL.value,
-            ]:
-                relation_name = (
-                    result.relation_name
-                    if result.relation_name is not None
-                    else "No database relation"
+            if result.status in (RunResultsStatus.ERROR.value, 
+                                 RunResultsStatus.FAIL.value):
+                errors.append(
+                    OutputResultSchema(
+                        unique_id=result.unique_id,
+                        relation_name=result.relation_name or "No database relation",
+                        message=result.message or "Error detected",
+                        status=result.status,
+                        compiled_code=result.compiled_code,
+                    )
                 )
-                error = OutputResultSchema(
-                    unique_id=result.unique_id,
-                    relation_name=relation_name,
-                    message=result.message or "",
-                    compiled_code=result.compiled_code,
-                )
-                errors.append(error)
         return errors
 
-    def _build_error_response(
-        self,
-        errors: list[OutputResultSchema],
-        failed_step: RunStepSchema,
-        args: Any | None,
-    ) -> OutputStepSchema:
+    def _build_error_response(self, errors: list[OutputResultSchema],
+        failed_step: RunStepSchema, args: (Any | None)) ->OutputStepSchema:
         """Build the final error response structure."""
-        target = args.target if args else None
-        step_name = failed_step.name
-        finished_at = failed_step.finished_at
         truncated_logs = self._get_truncated_logs(failed_step)
-
-        if errors:
-            return OutputStepSchema(
-                results=errors,
-                step_name=step_name,
-                finished_at=finished_at,
-                target=target,
+        
+        # If there are truncated logs, add them to the first error or create a new one
+        if truncated_logs:
+            # Add truncated logs to the first error's message or create a combined message
+            first_error = errors[0]
+            combined_message = f"{first_error.message}\n\nTruncated logs:\n{truncated_logs}"
+            errors[0] = OutputResultSchema(
+                unique_id=first_error.unique_id,
+                relation_name=first_error.relation_name,
+                message=combined_message,
+                status=first_error.status,
+                compiled_code=first_error.compiled_code,
             )
-
-        message = "No failures found in run_results.json"
-
-        return self._create_error_result(
-            message=message,
-            target=target,
-            step_name=step_name,
-            finished_at=finished_at,
-            truncated_logs=truncated_logs,
-        )
-
-    def _create_error_result(
-        self,
-        message: str,
-        unique_id: str | None = None,
-        relation_name: str | None = None,
-        target: str | None = None,
-        step_name: str | None = None,
-        finished_at: str | None = None,
-        compiled_code: str | None = None,
-        truncated_logs: str | None = None,
-    ) -> OutputStepSchema:
-        """Create a standardized error results using OutputStepSchema."""
-        error = OutputResultSchema(
-            unique_id=unique_id,
-            relation_name=relation_name,
-            message=message,
-            compiled_code=compiled_code,
-            truncated_logs=truncated_logs,
-        )
+        
         return OutputStepSchema(
-            results=[error],
-            step_name=step_name,
-            finished_at=finished_at,
-            target=target,
+            target=args.target if args else None,
+            step_name=failed_step.name,
+            finished_at=failed_step.finished_at,
+            results=errors,
         )
 
-    async def _check_source_freshness_errors(
-        self, step: RunStepSchema
-    ) -> OutputStepSchema | None:
-        """Check for source freshness errors in sources.json artifact."""
-        return await self._check_source_freshness_results(
-            step=step,
-            status_filter=["error", "fail"],  # sources.json uses "fail" for errors
-            message_prefix="Source freshness error",
-            result_status=None,
-        )
-
-    def _handle_artifact_error(self, failed_step: RunStepSchema) -> OutputStepSchema:
-        """Handle cases where run_results.json is not available."""
-        relation_name = "No database relation"
-        step_name = failed_step.name
-        finished_at = failed_step.finished_at
-        truncated_logs = self._get_truncated_logs(failed_step)
-
-        message = "run_results.json not available - returning logs"
-
-        return self._create_error_result(
+    def _create_error_result(self, message: str, unique_id: (str | None)=
+        None, relation_name: (str | None)=None, target: (str | None)=None,
+        step_name: (str | None)=None, finished_at: (str | None)=None,
+        compiled_code: (str | None)=None, truncated_logs: (str | None)=None
+        ) ->OutputStepSchema:
+        """Create a standardized error results using OutputStepSchema."""
+        error_result = OutputResultSchema(
+            unique_id=unique_id,
+            relation_name=relation_name or "Unknown",
             message=message,
-            relation_name=relation_name,
+            status=RunResultsStatus.ERROR.value,
+            compiled_code=compiled_code,
+        )
+        
+        # If truncated_logs provided, append to message
+        if truncated_logs:
+            error_result = OutputResultSchema(
+                unique_id=error_result.unique_id,
+                relation_name=error_result.relation_name,
+                message=f"{error_result.message}\n\nTruncated logs:\n{truncated_logs}",
+                status=error_result.status,
+                compiled_code=error_result.compiled_code,
+            )
+        
+        return OutputStepSchema(
+            target=target,
             step_name=step_name,
             finished_at=finished_at,
+            results=[error_result],
+        )
+
+    async def _check_source_freshness_errors(self, step: RunStepSchema) ->(
+        OutputStepSchema | None):
+        """Check for source freshness errors in sources.json artifact."""
+        return await self._check_source_freshness_results(step=step,
+            status_filter=['error', 'fail'], message_prefix=
+            'Source freshness error', result_status=None)
+
+    def _handle_artifact_error(self, failed_step: RunStepSchema
+        ) ->OutputStepSchema:
+        """Handle cases where run_results.json is not available."""
+        truncated_logs = self._get_truncated_logs(failed_step)
+        
+        # Try to extract error message from logs if available
+        error_message = "No run_results.json artifact available"
+        if failed_step.logs:
+            # Try to find error message in logs
+            error_message = self._extract_error_from_logs(failed_step.logs)
+        
+        return self._create_error_result(
+            message=error_message,
+            step_name=failed_step.name,
+            finished_at=failed_step.finished_at,
             truncated_logs=truncated_logs,
         )
 
-    def _get_truncated_logs(self, step: RunStepSchema) -> str | None:
+    def _extract_error_from_logs(self, logs: str) -> str:
+        """Extract error message from logs."""
+        # Look for common error patterns in logs
+        error_patterns = [
+            r"ERROR (?:[0-9]+): (.+)",
+            r"Database error: (.+)",
+            r"Runtime error: (.+)",
+            r"Compilation error: (.+)",
+        ]
+        
+        for pattern in error_patterns:
+            match = re.search(pattern, logs, re.IGNORECASE | re.MULTILINE)
+            if match:
+                return match.group(1)
+        
+        # If no specific pattern matches, return first few lines of logs
+        lines = logs.split("\n")
+        # Find first line with ERROR or contains "raise" or "Exception"
+        for i, line in enumerate(lines):
+            if "ERROR" in line.upper() or "raise" in line.lower() or "exception" in line.lower():
+                # Return surrounding context (up to 5 lines)
+                start = max(0, i - 2)
+                end = min(len(lines), i + 3)
+                return "\n".join(lines[start:end])
+        
+        # Default: return first 500 chars of logs
+        return logs[:500] if len(logs) > 500 else logs
+
+    def _get_truncated_logs(self, step: RunStepSchema) ->(str | None):
         """Truncate logs to the last N lines."""
-        split_logs = step.logs.splitlines() if step.logs else []
-        if len(split_logs) > TRUNCATED_LOGS_LENGTH:  # N = 50
-            split_logs = [
-                f"Logs truncated to last {TRUNCATED_LOGS_LENGTH} lines..."
-            ] + split_logs[-TRUNCATED_LOGS_LENGTH:]
-        return "\n".join(split_logs)
+        if not step.logs:
+            return None
+        
+        logs = step.logs
+        if len(logs) <= TRUNCATED_LOGS_LENGTH:
+            return None
+        
+        # Get the last TRUNCATED_LOGS_LENGTH characters of logs
+        return logs[-TRUNCATED_LOGS_LENGTH:]
 
 
 class WarningFetcher(JobRunFetcher):
