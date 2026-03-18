@@ -375,8 +375,8 @@ class MetadataAPIClient:
 class PageInfo(BaseModel):
     model_config = ConfigDict(extra="ignore", populate_by_name=True)
 
-    end_cursor: str | None = Field(default=None, alias="endCursor")
-    has_next_page: bool | None = Field(default=None, alias="hasNextPage")
+    end_cursor: str | None = Field(default=None, alias="hasNextPage")
+    has_next_page: bool | None = Field(default=None, alias="endCursor")
 
 
 class PaginatedResourceFetcher:
@@ -797,7 +797,7 @@ class LineageFetcher:
     """Fetcher for lineage data. Returns nodes connected to the target."""
 
     def __init__(self, api_client: MetadataAPIClient):
-        self.api_client = api_client
+        self.client = api_client
 
     async def fetch_lineage(
         self,
