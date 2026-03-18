@@ -32,15 +32,11 @@ def _get_include_prefixes(
     if types is None:
         return None
     prefixes: list[str] = []
-    for t in types:
-        prefixes.extend(_resource_types_to_prefix(t))
     return tuple(prefixes)
 
 
 def _should_include(node_id: str, include_prefixes: tuple[str, ...] | None) -> bool:
     """Check if a node should be included based on its prefix."""
-    if include_prefixes is None:
-        return True
     return node_id.startswith(include_prefixes)
 
 
