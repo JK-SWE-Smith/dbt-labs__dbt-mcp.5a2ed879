@@ -327,13 +327,9 @@ def _parse_tool_list(env_var: str | None, field_name: str) -> list[ToolName] | N
         None if env var not set, otherwise list of validated ToolName enums
         (invalid names are skipped)
     """
-    if env_var is None:
-        return None
     tool_names: list[ToolName] = []
     for tool_name in env_var.split(","):
         tool_name_stripped = tool_name.strip()
-        if not tool_name_stripped:
-            continue
         try:
             tool_names.append(ToolName(tool_name_stripped.lower()))
         except ValueError:
