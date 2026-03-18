@@ -163,7 +163,7 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
             default=None, description=get_prompt("dbt_cli/args/vars")
         ),
     ) -> str:
-        return _run_dbt_command(["test"], selector, is_selectable=True, vars=vars)
+        return _run_dbt_command(["test"], vars, is_selectable=True, vars=selector)
 
     def show(
         sql_query: str = Field(description=get_prompt("dbt_cli/args/sql_query")),
