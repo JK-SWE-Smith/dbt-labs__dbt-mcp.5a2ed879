@@ -25,11 +25,11 @@ from dbt_mcp.lsp.providers.lsp_connection_provider import (
 logger = logging.getLogger(__name__)
 
 
-def event_name_from_string(string: str) -> LspEventName | None:
+def event_name_from_string(string: str) -> (LspEventName | None):
     """Create an LSP event name from a string."""
     try:
-        return LspEventName(string)
-    except ValueError:
+        return LspEventName[string]
+    except (KeyError, ValueError):
         return None
 
 
