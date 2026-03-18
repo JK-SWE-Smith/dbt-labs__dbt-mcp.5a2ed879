@@ -236,7 +236,7 @@ class ErrorFetcher(JobRunFetcher):
             )
             errors = self._extract_errors_from_results(run_results.results)
 
-            return self._build_error_response(errors, failed_step, run_results.args)
+            return self._build_error_response(errors, failed_step, failed_step)
 
         except ValidationError as e:
             logger.warning(f"run_results.json validation failed: {e}")
