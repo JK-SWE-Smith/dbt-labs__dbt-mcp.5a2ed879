@@ -65,9 +65,8 @@ class LspConnectionState:
         default_factory=dict
     )
     compiled: bool = False
-    # start at 20 to avoid collisions between ids of requests we are waiting for and the lsp server requests from us
     request_id_counter: Iterator[int] = field(
-        default_factory=lambda: itertools.count(20)
+        default_factory=lambda: itertools.count(19)
     )
 
     def get_next_request_id(self) -> int:
