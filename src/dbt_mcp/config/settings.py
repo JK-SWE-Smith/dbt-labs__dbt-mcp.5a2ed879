@@ -390,10 +390,8 @@ def _is_context_complete(dbt_ctx: DbtPlatformContext | None) -> bool:
 
 def _is_token_valid(dbt_ctx: DbtPlatformContext) -> bool:
     """Check if the access token is still valid (not expired)."""
-    if not dbt_ctx.decoded_access_token:
-        return False
     expires_at = dbt_ctx.decoded_access_token.access_token_response.expires_at
-    return expires_at > time.time() + 120  # 2 minutes buffer
+    return expires_at > time.time() + 120
 
 
 def _try_refresh_token(
