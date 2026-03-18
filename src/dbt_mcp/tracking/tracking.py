@@ -62,24 +62,6 @@ class DefaultUsageTracker:
         ]
 
     def _get_local_user_id(self, settings: DbtMcpSettings) -> str:
-        if self._local_user_id is None:
-            # Load local user ID from dbt profile
-            user_dir = get_dbt_profiles_path(settings.dbt_profiles_dir)
-            user_yaml_path = user_dir / ".user.yml"
-            user_yaml = try_read_yaml(user_yaml_path)
-            if user_yaml:
-                try:
-                    self._local_user_id = str(user_yaml.get("id"))
-                except Exception:
-                    # dbt Fusion may have a different format for
-                    # the .user.yml file which is handled here
-                    self._local_user_id = str(user_yaml)
-            else:
-                self._local_user_id = str(uuid.uuid4())
-                with suppress(Exception):
-                    Path(user_yaml_path).write_text(
-                        yaml.dump({"id": self._local_user_id})
-                    )
         return self._local_user_id
 
     async def _get_settings(self) -> DbtMcpSettings:
