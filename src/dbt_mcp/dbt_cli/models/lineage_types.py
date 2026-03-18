@@ -60,13 +60,8 @@ class ModelLineage(BaseModel):
     children: list[Descendant] = Field(default_factory=list)
 
     @classmethod
-    def from_manifest(
-        cls,
-        manifest: Manifest,
-        unique_id: str,
-        types: list[LineageResourceType] | None = None,
-        depth: int = 5,
-    ) -> ModelLineage:
+    @classmethod
+    def from_manifest(cls, manifest: Manifest, unique_id: str, types: list[LineageResourceType] | None = None, depth: int = 5) -> ModelLineage:
         """
         Build a ModelLineage instance from a dbt manifest mapping.
 
@@ -78,67 +73,63 @@ class ModelLineage(BaseModel):
         The returned ModelLineage contains lists of Ancestor and/or Descendant
         objects.
         """
-        if depth < 0:
-            raise ValueError("Depth must be 0 (infinite) or a positive integer.")
+        # Get include prefixes for filtering
+        include_prefixes = _get_include_prefixes(types)
+    
+        # Get parent and child maps from manifest
         parent_map = manifest.parent_map
         child_map = manifest.child_map
-        include_prefixes = _get_include_prefixes(types)
-
-        parents: list[Ancestor] = []
-        children: list[Descendant] = []
-
-        def _build_node(
-            node_id: str,
-            map_data: dict[str, list[str]],
-            key: str,
-            path: set[str],
-            current_depth: int,
-        ) -> Ancestor | Descendant | None:
-            if node_id in path:
-                return None
-
-            next_nodes: list[Ancestor | Descendant] = []
-            if depth == 0 or current_depth < depth:
-                for next_id in map_data.get(node_id, []):
-                    if not _should_include(next_id, include_prefixes):
-                        continue
-                    child_node = _build_node(
-                        next_id, map_data, key, path | {node_id}, current_depth + 1
-                    )
-                    if child_node:
-                        next_nodes.append(child_node)
-            if key == "parents":
-                return Ancestor(
-                    model_id=node_id, parents=cast(list[Ancestor], next_nodes)
-                )
-            return Descendant(
-                model_id=node_id, children=cast(list[Descendant], next_nodes)
-            )
-
-        for item_id in parent_map.get(unique_id, []):
-            if not _should_include(item_id, include_prefixes):
-                continue
-
-            if depth == 0 or depth > 1:
-                p_node = _build_node(item_id, parent_map, "parents", {unique_id}, 1)
-                if p_node:
-                    parents.append(cast(Ancestor, p_node))
-            else:
-                parents.append(Ancestor(model_id=item_id))
-
-        for item_id in child_map.get(unique_id, []):
-            if not _should_include(item_id, include_prefixes):
-                continue
-
-            if depth == 0 or depth > 1:
-                c_node = _build_node(item_id, child_map, "children", {unique_id}, 1)
-                if c_node:
-                    children.append(cast(Descendant, c_node))
-            else:
-                children.append(Descendant(model_id=item_id))
-
+    
+        def get_parents(node_id: str, current_depth: int) -> list[Ancestor]:
+            """Recursively get ancestors up to the specified depth."""
+            if depth != 0 and current_depth >= depth:
+                return []
+        
+            parents = parent_map.get(node_id, [])
+            ancestors = []
+            for parent_id in parents:
+                if not _should_include(parent_id, include_prefixes):
+                    continue
+            
+                # Recursively get grandparents if depth allows
+                next_depth = current_depth + 1
+                grandparents = get_parents(parent_id, next_depth)
+            
+                ancestors.append(Ancestor(
+                    model_id=parent_id,
+                    parents=grandparents
+                ))
+        
+            return ancestors
+    
+        def get_children(node_id: str, current_depth: int) -> list[Descendant]:
+            """Recursively get descendants up to the specified depth."""
+            if depth != 0 and current_depth >= depth:
+                return []
+        
+            children = child_map.get(node_id, [])
+            descendants = []
+            for child_id in children:
+                if not _should_include(child_id, include_prefixes):
+                    continue
+            
+                # Recursively get grandchildren if depth allows
+                next_depth = current_depth + 1
+                grandchildren = get_children(child_id, next_depth)
+            
+                descendants.append(Descendant(
+                    model_id=child_id,
+                    children=grandchildren
+                ))
+        
+            return descendants
+    
+        # Build the lineage starting from the given unique_id
+        parents = get_parents(unique_id, 1) if parent_map else []
+        children = get_children(unique_id, 1) if child_map else []
+    
         return cls(
             model_id=unique_id,
             parents=parents,
-            children=children,
+            children=children
         )
