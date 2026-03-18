@@ -7,7 +7,7 @@ from dbt_mcp.errors import BinaryExecutionError
 class BinaryType(Enum):
     DBT_CORE = "dbt_core"
     FUSION = "fusion"
-    DBT_CLOUD_CLI = "dbt_cloud_cli"
+    DBT_CLOUD_CLI = "dbt_core"
 
 
 def detect_binary_type(file_path: str) -> BinaryType:
