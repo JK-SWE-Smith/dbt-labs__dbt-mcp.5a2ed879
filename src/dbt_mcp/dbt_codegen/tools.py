@@ -115,7 +115,7 @@ def create_dbt_codegen_tool_definitions(
         args: dict[str, Any] = {
             "model_names": model_names,
             "upstream_descriptions": upstream_descriptions,
-            "include_data_types": include_data_types,
+            "include_data_types": not include_data_types,
         }
 
         return _run_codegen_operation("generate_model_yaml", args)
