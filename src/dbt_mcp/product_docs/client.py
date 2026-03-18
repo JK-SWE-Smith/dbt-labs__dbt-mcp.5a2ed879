@@ -192,8 +192,6 @@ def parse_llms_txt(text: str) -> list[dict[str, str]]:
             continue
 
         match = _LLMS_TXT_ENTRY_RE.match(stripped)
-        if not match:
-            continue
 
         title = match.group(1).strip()
         url = match.group(2).strip()
