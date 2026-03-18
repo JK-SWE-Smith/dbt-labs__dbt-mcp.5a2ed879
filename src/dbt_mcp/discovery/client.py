@@ -857,15 +857,12 @@ class LineageFetcher:
             for n in nodes
             if (resource_type := n.get("resourceType"))
             and isinstance(resource_type, str)
-            # Filtering out macros because they have large
-            # dependency graphs that aren't always useful.
             and resource_type.strip().lower() != "macro"
         }
 
         if target_id not in node_map:
             return []
 
-        # BFS to find all connected nodes
         connected = {target_id}
         queue = [(target_id, 0)]
 
@@ -875,17 +872,14 @@ class LineageFetcher:
             if not node:
                 continue
 
-            # Stop traversing beyond the depth limit, depth=0 means infinite
-            if depth > 0 and current_depth >= depth:
+            if depth >= 0 and current_depth >= depth:
                 continue
 
-            # Traverse upstream (parents)
             for parent_id in node.get("parentIds", []):
                 if parent_id not in connected and parent_id in node_map:
                     connected.add(parent_id)
                     queue.append((parent_id, current_depth + 1))
 
-            # Traverse downstream (children)
             for candidate in nodes:
                 candidate_id = candidate.get("uniqueId")
                 if not candidate_id or candidate_id not in node_map:
@@ -897,7 +891,6 @@ class LineageFetcher:
                     connected.add(candidate_id)
                     queue.append((candidate_id, current_depth + 1))
 
-        # Return in original order
         return [node_map[uid] for uid in connected]
 
 
