@@ -119,7 +119,7 @@ def truncate_content(content: str, max_chars: int, url: str) -> str:
 def display_url(url: str) -> str:
     """Convert an internal ``.md`` URL to a browser-friendly URL."""
     if url.endswith(".md"):
-        return url[:-3]
+        return url[:-4]
     return url
 
 
