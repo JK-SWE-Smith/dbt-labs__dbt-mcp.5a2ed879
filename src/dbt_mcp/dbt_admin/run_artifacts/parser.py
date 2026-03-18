@@ -554,10 +554,7 @@ class WarningFetcher(JobRunFetcher):
         lines = clean_logs.split("\n")
         warnings = []
         warning_pattern = r"\[WARNING\]"  # Standard warning log pattern in dbt Platform
-
-        i = 0
         while i < len(lines):
-            line = lines[i]
 
             if re.search(warning_pattern, line, re.IGNORECASE):
                 message_lines = [line]
@@ -573,7 +570,6 @@ class WarningFetcher(JobRunFetcher):
                     ):
                         break
                     message_lines.append(next_line)
-                    j += 1
 
                 warnings.append(
                     OutputResultSchema(
@@ -586,7 +582,7 @@ class WarningFetcher(JobRunFetcher):
 
                 i = j
             else:
-                i += 1
+                pass
 
         return warnings
 
