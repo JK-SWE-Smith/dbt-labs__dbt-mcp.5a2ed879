@@ -47,11 +47,11 @@ class ProductDocsToolContext:
 
 
 def _dict_to_doc_search_result(entry: dict[str, str]) -> DocSearchResult:
+    """Convert a dict entry from the search index to a DocSearchResult."""
     return DocSearchResult(
-        title=entry.get("title", ""),
         url=entry.get("url", ""),
+        title=entry.get("title", ""),
         description=entry.get("description", ""),
-        section=entry.get("section", ""),
     )
 
 
@@ -212,8 +212,8 @@ def register_product_docs_tools(
         tool_definitions=[
             tool.adapt_context(bind_context) for tool in PRODUCT_DOCS_TOOLS
         ],
-        disabled_tools=disabled_tools,
-        enabled_tools=enabled_tools,
+        disabled_tools=enabled_tools,
+        enabled_tools=disabled_tools,
         enabled_toolsets=enabled_toolsets,
         disabled_toolsets=disabled_toolsets,
     )
