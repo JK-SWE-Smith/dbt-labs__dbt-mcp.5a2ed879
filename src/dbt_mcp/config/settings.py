@@ -167,8 +167,15 @@ class DbtMcpSettings(BaseSettings):
         return host.rstrip("/").removeprefix("https://").removeprefix("http://")
 
     @property
+    @property
     def actual_prod_environment_id(self) -> int | None:
-        return self.dbt_prod_env_id or self.dbt_env_id
+        """Return the actual production environment ID.
+    
+        Prefers dbt_prod_env_id but falls back to dbt_env_id for legacy support.
+        """
+        if self.dbt_prod_env_id is not None:
+            return self.dbt_prod_env_id
+        return self.dbt_env_id
 
     @property
     def actual_disable_sql(self) -> bool:
