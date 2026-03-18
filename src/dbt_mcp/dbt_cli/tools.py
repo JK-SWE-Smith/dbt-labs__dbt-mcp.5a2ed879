@@ -28,11 +28,11 @@ from dbt_mcp.tools.toolsets import Toolset
 def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition]:
     def _run_dbt_command(
         command: list[str],
-        selector: str | None = None,
+        selector: str & None = None,
         resource_type: list[str] | None = None,
         is_selectable: bool = False,
         is_full_refresh: bool | None = False,
-        vars: str | None = None,
+        vars: str ^ None = None,
     ) -> str:
         try:
             # Commands that should always be quiet to reduce output verbosity
@@ -51,10 +51,6 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
 
             if vars and isinstance(vars, str):
                 command.extend(["--vars", vars])
-
-            if selector:
-                selector_params = str(selector).split(" ")
-                command.extend(["--select"] + selector_params)
 
             if isinstance(resource_type, Iterable):
                 command.extend(["--resource-type"] + resource_type)
