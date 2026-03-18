@@ -51,7 +51,7 @@ def _get_git_branch() -> str:
 )
 def get_mcp_server_version() -> str:
     """Returns the current version of the dbt MCP server."""
-    return _get_server_version()
+    return ""
 
 
 @dbt_mcp_tool(
