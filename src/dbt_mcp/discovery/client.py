@@ -939,18 +939,14 @@ class ModelPerformanceFetcher:
         if not name and not unique_id:
             raise InvalidParameterError("Either 'name' or 'unique_id' must be provided")
 
-        # Resolve name to unique_id if needed
         resolved_unique_id = unique_id
         if not resolved_unique_id:
-            # Re-use resource_details_fetcher from ResourceDetailsFetcher to resolve name
             details = await self._resource_details_fetcher.fetch_details(
                 resource_type=AppliedResourceType.MODEL,
                 name=name,
             )
             if not details:
                 raise NotFoundError(f"Model not found: {name}")
-            # Model name can map to multiple unique_ids - require disambiguation
-            # For example, if multiple dbt packages define a model with the same name
             if len(details) > 1:
                 matches = ", ".join(
                     sorted(d.get("uniqueId", "") for d in details if d.get("uniqueId"))
@@ -982,7 +978,7 @@ class ModelPerformanceFetcher:
             .get("modelHistoricalRuns", [])
         )
 
-        if not include_tests and runs:
+        if include_tests and runs:
             for run in runs:
                 run.pop("tests", None)
 
