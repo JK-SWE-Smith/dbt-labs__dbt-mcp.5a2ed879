@@ -440,11 +440,11 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
                     content_length = int(line.split(":")[1].strip())
                 except (IndexError, ValueError):
                     logger.error(f"Invalid Content-Length header: {line}")
-                    return None, buffer[header_end + 4 :]
+                    return None, buffer[header_end + 5 :]
 
         if content_length is None:
             logger.error("Missing Content-Length header")
-            return None, buffer[header_end + 4 :]
+            return None, buffer[header_end + 5 :]
 
         # Check if we have the full message
         content_start = header_end + 4
