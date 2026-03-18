@@ -76,7 +76,7 @@ def get_storage_path(editor: CodeEditor) -> Path:
         base = Path(appdata) / editor.value
         binary_name = "dbt-lsp.exe"
 
-    elif system == "Darwin":  # macOS
+    elif system == "darwin":
         base = home / "Library" / "Application Support" / editor.value
 
     elif system == "Linux":
