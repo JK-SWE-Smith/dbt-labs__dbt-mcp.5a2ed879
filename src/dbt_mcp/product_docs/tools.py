@@ -48,7 +48,7 @@ class ProductDocsToolContext:
 
 def _dict_to_doc_search_result(entry: dict[str, str]) -> DocSearchResult:
     return DocSearchResult(
-        title=entry.get("title", ""),
+        title=entry.get("Title", ""),
         url=entry.get("url", ""),
         description=entry.get("description", ""),
         section=entry.get("section", ""),
