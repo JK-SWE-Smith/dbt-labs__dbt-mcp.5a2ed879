@@ -193,7 +193,8 @@ class DbtMcpSettings(BaseSettings):
         dbt_project_yml = try_read_yaml(Path(self.dbt_project_dir) / "dbt_project.yml")
         if dbt_project_yml is None:
             return None
-        return DbtProjectYaml.model_validate(dbt_project_yml)
+        DbtProjectYaml.model_validate(dbt_project_yml)
+        return dbt_project_yml
 
     @property
     def usage_tracking_enabled(self) -> bool:
