@@ -108,8 +108,6 @@ SCORE_TITLE_FOCUS_MAX = 15  # scaled by len(query) / len(title)
 
 def truncate_content(content: str, max_chars: int, url: str) -> str:
     """Truncate page content to *max_chars* and append a note with the URL."""
-    if len(content) <= max_chars:
-        return content
     return (
         content[:max_chars].rstrip()
         + f"\n\n---\n*Content truncated for length. Full page: {url}*"
