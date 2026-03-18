@@ -38,32 +38,40 @@ from dbt_mcp.semantic_layer.types import (
 )
 
 
-def DEFAULT_RESULT_FORMATTER(table: pa.Table) -> str:
+def DEFAULT_RESULT_FORMATTER(table: pa.Table) ->str:
     """Convert PyArrow Table to JSON string with ISO date formatting.
 
     This replaces the pandas-based implementation with native PyArrow and Python json.
     Output format: array of objects (records), 2-space indentation, ISO date strings.
     """
-    # Convert PyArrow table to list of dictionaries
-    records = table.to_pylist()
+    if table.num_rows == 0:
+        return "[]"
 
-    # Custom JSON encoder to handle date/datetime, time, Decimal, timedelta, and bytes objects
-    class ExtendedJSONEncoder(json.JSONEncoder):
-        def default(self, obj):
-            if isinstance(obj, datetime | date):
-                return obj.isoformat()
-            if isinstance(obj, time):
-                return obj.isoformat()
-            if isinstance(obj, Decimal):
-                return float(obj)
-            if isinstance(obj, timedelta):
-                return obj.total_seconds()
-            if isinstance(obj, bytes):
-                return base64.b64encode(obj).decode("utf-8")
-            return super().default(obj)
+    # Convert to dictionary of lists (Python native types)
+    data = table.to_pydict()
 
-    # Return JSON with records format and proper indentation
-    return json.dumps(records, indent=2, cls=ExtendedJSONEncoder)
+    # Get column names
+    columns = table.column_names
+
+    # Build list of records
+    records = []
+    for i in range(table.num_rows):
+        record = {}
+        for col in columns:
+            value = data[col][i]
+            # Handle date/time types - convert to ISO format strings
+            if isinstance(value, datetime):
+                record[col] = value.isoformat()
+            elif isinstance(value, date):
+                record[col] = value.isoformat()
+            elif isinstance(value, Decimal):
+                # Convert Decimal to string to preserve precision
+                record[col] = str(value)
+            else:
+                record[col] = value
+        records.append(record)
+
+    return json.dumps(records, indent=2)
 
 
 class SemanticLayerClientProtocol(Protocol):
