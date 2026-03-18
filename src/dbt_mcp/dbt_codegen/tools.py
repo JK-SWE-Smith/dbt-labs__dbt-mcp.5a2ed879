@@ -28,12 +28,6 @@ def create_dbt_codegen_tool_definitions(
             # Build the dbt run-operation command
             command = ["run-operation", macro_name]
 
-            # Add arguments if provided
-            if args:
-                # Convert args to JSON string for dbt
-                args_json = json.dumps(args)
-                command.extend(["--args", args_json])
-
             full_command = command.copy()
             # Add --quiet flag to reduce output verbosity
             main_command = full_command[0]
@@ -91,8 +85,6 @@ def create_dbt_codegen_tool_definitions(
         ),
     ) -> str:
         args: dict[str, Any] = {"schema_name": schema_name}
-        if database_name:
-            args["database_name"] = database_name
         if table_names:
             args["table_names"] = table_names
         args["generate_columns"] = generate_columns
