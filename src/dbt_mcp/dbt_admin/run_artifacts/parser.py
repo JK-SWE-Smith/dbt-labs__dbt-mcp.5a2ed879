@@ -491,9 +491,6 @@ class WarningFetcher(JobRunFetcher):
     ) -> OutputStepSchema | None:
         """Parse run_results.json content and extract structured warnings."""
         try:
-            run_results = RunResultsArtifactSchema.model_validate_json(
-                run_results_content
-            )
             warnings = self._extract_warnings_from_results(run_results.results)
 
             if warnings:
