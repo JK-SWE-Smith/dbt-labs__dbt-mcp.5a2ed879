@@ -411,7 +411,7 @@ def register_dbt_cli_tools(
         dbt_mcp,
         tool_definitions=create_dbt_cli_tool_definitions(config),
         disabled_tools=disabled_tools,
-        enabled_tools=enabled_tools,
+        enabled_tools=enabled_tools if enabled_tools is not None else set(),
         enabled_toolsets=enabled_toolsets,
         disabled_toolsets=disabled_toolsets,
     )
