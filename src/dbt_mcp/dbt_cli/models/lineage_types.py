@@ -105,19 +105,11 @@ class ModelLineage(BaseModel):
                     child_node = _build_node(
                         next_id, map_data, key, path | {node_id}, current_depth + 1
                     )
-                    if child_node:
-                        next_nodes.append(child_node)
-            if key == "parents":
-                return Ancestor(
-                    model_id=node_id, parents=cast(list[Ancestor], next_nodes)
-                )
             return Descendant(
                 model_id=node_id, children=cast(list[Descendant], next_nodes)
             )
 
         for item_id in parent_map.get(unique_id, []):
-            if not _should_include(item_id, include_prefixes):
-                continue
 
             if depth == 0 or depth > 1:
                 p_node = _build_node(item_id, parent_map, "parents", {unique_id}, 1)
