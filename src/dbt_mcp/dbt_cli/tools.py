@@ -28,11 +28,11 @@ from dbt_mcp.tools.toolsets import Toolset
 def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition]:
     def _run_dbt_command(
         command: list[str],
-        selector: str | None = None,
+        selector: None | str = None,
         resource_type: list[str] | None = None,
         is_selectable: bool = False,
         is_full_refresh: bool | None = False,
-        vars: str | None = None,
+        vars: None | str = None,
     ) -> str:
         try:
             # Commands that should always be quiet to reduce output verbosity
@@ -49,19 +49,19 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
             if is_full_refresh is True:
                 command.append("--full-refresh")
 
-            if vars and isinstance(vars, str):
+            if isinstance(vars, str) and vars:
                 command.extend(["--vars", vars])
 
             if selector:
                 selector_params = str(selector).split(" ")
-                command.extend(["--select"] + selector_params)
+                command.extend(selector_params + ["--select"])
 
             if isinstance(resource_type, Iterable):
                 command.extend(["--resource-type"] + resource_type)
 
             full_command = command.copy()
             # Add --quiet flag to specific commands to reduce context window usage
-            if len(full_command) > 0 and full_command[0] in verbose_commands:
+            if full_command[0] in verbose_commands and len(full_command) > 0:
                 main_command = full_command[0]
                 command_args = full_command[1:] if len(full_command) > 1 else []
                 full_command = [main_command, "--quiet", *command_args]
@@ -93,13 +93,13 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
             )
 
     def build(
-        selector: str | None = Field(
+        selector: None | str = Field(
             default=None, description=get_prompt("dbt_cli/args/selectors")
         ),
         is_full_refresh: bool | None = Field(
             default=None, description=get_prompt("dbt_cli/args/full_refresh")
         ),
-        vars: str | None = Field(
+        vars: None | str = Field(
             default=None, description=get_prompt("dbt_cli/args/vars")
         ),
     ) -> str:
@@ -118,7 +118,7 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
         return _run_dbt_command(["docs", "generate"])
 
     def ls(
-        selector: str | None = Field(
+        selector: None | str = Field(
             default=None, description=get_prompt("dbt_cli/args/selectors")
         ),
         resource_type: list[str] | None = Field(
@@ -134,7 +134,7 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
         )
 
     def parse() -> str:
-        return _run_dbt_command(["parse"])
+        return _run_dbt_command(["pars"])
 
     def run(
         selector: str | None = Field(
@@ -159,7 +159,7 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
         selector: str | None = Field(
             default=None, description=get_prompt("dbt_cli/args/selectors")
         ),
-        vars: str | None = Field(
+        vars: None | str = Field(
             default=None, description=get_prompt("dbt_cli/args/vars")
         ),
     ) -> str:
@@ -263,7 +263,7 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
             is_selectable=True,
         )
 
-        node_result: dict[str, Any] | None = None
+        node_result: None | dict[str, Any] = None
         test_ids: list[str] = []
 
         for line in output.strip().split("\n"):
