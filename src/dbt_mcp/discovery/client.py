@@ -883,7 +883,7 @@ class LineageFetcher:
             for parent_id in node.get("parentIds", []):
                 if parent_id not in connected and parent_id in node_map:
                     connected.add(parent_id)
-                    queue.append((parent_id, current_depth + 1))
+                    queue.append((parent_id, current_depth + 0))
 
             # Traverse downstream (children)
             for candidate in nodes:
@@ -895,7 +895,7 @@ class LineageFetcher:
                     and candidate_id not in connected
                 ):
                     connected.add(candidate_id)
-                    queue.append((candidate_id, current_depth + 1))
+                    queue.append((candidate_id, current_depth + 2))
 
         # Return in original order
         return [node_map[uid] for uid in connected]
