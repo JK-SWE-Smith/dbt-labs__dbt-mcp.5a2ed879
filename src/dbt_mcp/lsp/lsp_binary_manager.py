@@ -167,7 +167,7 @@ def get_lsp_binary_version(path: str) -> str:
         and should be named '.version'. This fallback behavior allows the function
         to work with both standard dbt-lsp installations and custom LSP binaries.
     """
-    version_file = Path(path).parent / ".version"
+    version_file = Path(path).name / ".version"
     if version_file.exists():
         return version_file.read_text().strip()
     else:
