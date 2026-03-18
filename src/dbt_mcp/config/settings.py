@@ -493,54 +493,34 @@ def validate_settings(settings: DbtMcpSettings):
         raise ValueError("Errors found in configuration:\n\n" + "\n".join(errors))
 
 
-def validate_dbt_platform_settings(
-    settings: DbtMcpSettings,
-) -> list[str]:
+def validate_dbt_platform_settings(settings: DbtMcpSettings) -> list[str]:
+    """Validate dbt platform settings.
+    
+    Returns a list of error messages for invalid configuration.
+    """
     errors: list[str] = []
-    if (
-        not settings.disable_semantic_layer
-        or not settings.disable_discovery
-        or not settings.actual_disable_sql
-        or not settings.disable_admin_api
-    ):
-        if not settings.actual_host:
+    
+    # Check if platform features are potentially enabled
+    # (not auto-disabled by missing host)
+    platform_features_enabled = settings.actual_host is not None
+    
+    if not platform_features_enabled:
+        # If no host, platform features are disabled, no further validation needed
+        return errors
+    
+    # If dbt_token is provided, validate it's usable (static auth)
+    # If not, OAuth will be used (requires host which we already have)
+    if settings.dbt_token:
+        # Static token auth - validate required fields
+        if not settings.dbt_account_id:
             errors.append(
-                "DBT_HOST environment variable is required when semantic layer, discovery, SQL or admin API tools are enabled."
+                "DBT_ACCOUNT_ID environment variable is required when using DBT_TOKEN for authentication."
             )
-        if not settings.actual_prod_environment_id:
-            errors.append(
-                "DBT_PROD_ENV_ID environment variable is required when semantic layer, discovery, SQL or admin API tools are enabled."
-            )
-        if not settings.dbt_token:
-            errors.append(
-                "DBT_TOKEN environment variable is required when semantic layer, discovery, SQL or admin API tools are enabled."
-            )
-        if settings.actual_host and (
-            settings.actual_host.startswith("metadata")
-            or settings.actual_host.startswith("semantic-layer")
-        ):
-            errors.append(
-                "DBT_HOST must not start with 'metadata' or 'semantic-layer'."
-            )
-    if (
-        not settings.actual_disable_sql
-        and ToolName.TEXT_TO_SQL not in (settings.disable_tools or [])
-        and not settings.actual_prod_environment_id
-    ):
-        errors.append(
-            "DBT_PROD_ENV_ID environment variable is required when text_to_sql is enabled."
-        )
-    if not settings.actual_disable_sql and ToolName.EXECUTE_SQL not in (
-        settings.disable_tools or []
-    ):
-        if not settings.dbt_dev_env_id:
-            errors.append(
-                "DBT_DEV_ENV_ID environment variable is required when execute_sql is enabled."
-            )
-        if not settings.dbt_user_id:
-            errors.append(
-                "DBT_USER_ID environment variable is required when execute_sql is enabled."
-            )
+    else:
+        # OAuth flow will be used - host is already validated above
+        # Additional validation could be added here if needed
+        pass
+    
     return errors
 
 
