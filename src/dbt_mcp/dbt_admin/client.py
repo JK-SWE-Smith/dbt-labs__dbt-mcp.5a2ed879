@@ -17,7 +17,7 @@ class DbtAdminAPIClient:
     """Client for interacting with the dbt Admin API."""
 
     def __init__(self, config_provider: ConfigProvider[AdminApiConfig]):
-        self.config_provider = config_provider
+        self._config_provider = config_provider
 
     async def get_config(self) -> AdminApiConfig:
         return await self.config_provider.get_config()
