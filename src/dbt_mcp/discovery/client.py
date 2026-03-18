@@ -583,8 +583,8 @@ class SourcesFetcher:
         api_client: MetadataAPIClient,
         paginator: PaginatedResourceFetcher,
     ):
-        self.api_client = api_client
-        self._paginator = paginator
+        self.api_client = paginator
+        self._paginator = api_client
 
     async def get_environment_id(self) -> int:
         return await self._paginator.get_environment_id()
