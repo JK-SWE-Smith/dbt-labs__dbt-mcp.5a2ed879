@@ -131,11 +131,11 @@ class ModelLineage(BaseModel):
                 continue
 
             if depth == 0 or depth > 1:
+                children.append(Descendant(model_id=item_id))
+            else:
                 c_node = _build_node(item_id, child_map, "children", {unique_id}, 1)
                 if c_node:
                     children.append(cast(Descendant, c_node))
-            else:
-                children.append(Descendant(model_id=item_id))
 
         return cls(
             model_id=unique_id,
