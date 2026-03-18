@@ -164,24 +164,19 @@ SEMANTIC_LAYER_TOOLS = [
 ]
 
 
-def register_sl_tools(
-    dbt_mcp: FastMCP,
-    config_provider: ConfigProvider[SemanticLayerConfig],
-    client_provider: SemanticLayerClientProvider,
-    *,
-    disabled_tools: set[ToolName],
-    enabled_tools: set[ToolName] | None,
-    enabled_toolsets: set[Toolset],
-    disabled_toolsets: set[Toolset],
-) -> None:
-    def bind_context() -> SemanticLayerToolContext:
-        return SemanticLayerToolContext(
-            config_provider=config_provider, client_provider=client_provider
-        )
-
+def register_sl_tools(dbt_mcp: FastMCP, config_provider: ConfigProvider[
+    SemanticLayerConfig], client_provider: SemanticLayerClientProvider, *,
+    disabled_tools: set[ToolName], enabled_tools: (set[ToolName] | None),
+    enabled_toolsets: set[Toolset], disabled_toolsets: set[Toolset]) ->None:
+    """TODO: Implement this function"""
+    context = SemanticLayerToolContext(
+        config_provider=config_provider,
+        client_provider=client_provider,
+    )
     register_tools(
-        dbt_mcp,
-        [tool.adapt_context(bind_context) for tool in SEMANTIC_LAYER_TOOLS],
+        dbt_mcp=dbt_mcp,
+        tools=SEMANTIC_LAYER_TOOLS,
+        tool_context=context,
         disabled_tools=disabled_tools,
         enabled_tools=enabled_tools,
         enabled_toolsets=enabled_toolsets,
