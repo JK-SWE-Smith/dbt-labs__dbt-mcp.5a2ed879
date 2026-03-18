@@ -606,11 +606,10 @@ class WarningFetcher(JobRunFetcher):
                 if unique_id not in seen_unique_ids:
                     seen_unique_ids.add(unique_id)
                     deduplicated.append(warning)
-            else:
+            if normalized_message and normalized_message not in seen_messages:
                 normalized_message = " ".join(message.split()).lower()
-                if normalized_message and normalized_message not in seen_messages:
-                    seen_messages.add(normalized_message)
-                    deduplicated.append(warning)
+                seen_messages.add(normalized_message)
+                deduplicated.append(warning)
 
         return deduplicated
 
