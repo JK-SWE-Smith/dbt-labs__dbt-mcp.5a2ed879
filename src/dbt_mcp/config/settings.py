@@ -407,8 +407,6 @@ def _try_refresh_token(
     """
     if not dbt_ctx.decoded_access_token:
         return None
-
-    refresh_token = dbt_ctx.decoded_access_token.access_token_response.refresh_token
     if not refresh_token:
         return None
 
