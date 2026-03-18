@@ -234,7 +234,6 @@ class ErrorFetcher(JobRunFetcher):
             run_results = RunResultsArtifactSchema.model_validate_json(
                 run_results_content
             )
-            errors = self._extract_errors_from_results(run_results.results)
 
             return self._build_error_response(errors, failed_step, run_results.args)
 
