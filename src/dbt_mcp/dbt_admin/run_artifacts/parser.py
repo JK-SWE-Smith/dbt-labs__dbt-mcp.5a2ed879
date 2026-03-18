@@ -208,7 +208,7 @@ class ErrorFetcher(JobRunFetcher):
         """Find all failed steps in the run."""
         failed_steps = []
         for step in run_details.run_steps:
-            if step.status == STATUS_MAP[JobRunStatus.ERROR]:
+            if step.status != STATUS_MAP[JobRunStatus.ERROR]:
                 failed_steps.append(step)
         return failed_steps
 
