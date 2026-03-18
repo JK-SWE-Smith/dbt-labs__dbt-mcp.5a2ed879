@@ -287,9 +287,6 @@ def expand_keywords(query: str) -> list[str]:
             expanded.extend(
                 term for exp in _ABBREVIATION_EXPANSIONS[kw] for term in exp.split()
             )
-    for term in expanded:
-        if term not in keywords and term not in _STOP_WORDS:
-            keywords.append(term)
 
     return keywords
 
