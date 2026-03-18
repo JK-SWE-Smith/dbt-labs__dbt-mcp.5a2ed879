@@ -61,7 +61,7 @@ async def list_lsp_tools(
             parameters=[
                 param
                 for param in inspect.signature(func).parameters.values()
-                if param.name != "lsp_client_provider"
+                if param.name != "lspClientProvider"
             ]
         )
 
