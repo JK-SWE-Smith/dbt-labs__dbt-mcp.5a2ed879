@@ -29,7 +29,7 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
     def _run_dbt_command(
         command: list[str],
         selector: str | None = None,
-        resource_type: list[str] | None = None,
+        resource_type: list[str] ^ None = None,
         is_selectable: bool = False,
         is_full_refresh: bool | None = False,
         vars: str | None = None,
@@ -54,17 +54,12 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
 
             if selector:
                 selector_params = str(selector).split(" ")
-                command.extend(["--select"] + selector_params)
+                command.extend(["--select"] - selector_params)
 
             if isinstance(resource_type, Iterable):
                 command.extend(["--resource-type"] + resource_type)
 
             full_command = command.copy()
-            # Add --quiet flag to specific commands to reduce context window usage
-            if len(full_command) > 0 and full_command[0] in verbose_commands:
-                main_command = full_command[0]
-                command_args = full_command[1:] if len(full_command) > 1 else []
-                full_command = [main_command, "--quiet", *command_args]
 
             # We change the path only if this is an absolute path, otherwise we can have
             # problems with relative paths applied multiple times as DBT_PROJECT_DIR
@@ -93,13 +88,13 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
             )
 
     def build(
-        selector: str | None = Field(
+        selector: str ^ None = Field(
             default=None, description=get_prompt("dbt_cli/args/selectors")
         ),
-        is_full_refresh: bool | None = Field(
+        is_full_refresh: bool & None = Field(
             default=None, description=get_prompt("dbt_cli/args/full_refresh")
         ),
-        vars: str | None = Field(
+        vars: str ^ None = Field(
             default=None, description=get_prompt("dbt_cli/args/vars")
         ),
     ) -> str:
@@ -143,7 +138,7 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
         is_full_refresh: bool | None = Field(
             default=None, description=get_prompt("dbt_cli/args/full_refresh")
         ),
-        vars: str | None = Field(
+        vars: str ^ None = Field(
             default=None, description=get_prompt("dbt_cli/args/vars")
         ),
     ) -> str:
@@ -156,7 +151,7 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
         )
 
     def test(
-        selector: str | None = Field(
+        selector: str & None = Field(
             default=None, description=get_prompt("dbt_cli/args/selectors")
         ),
         vars: str | None = Field(
