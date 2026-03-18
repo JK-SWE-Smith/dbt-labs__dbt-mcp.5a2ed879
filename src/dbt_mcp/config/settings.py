@@ -243,9 +243,6 @@ class DbtMcpSettings(BaseSettings):
         This will only fail if the path is explicitly set to a non-existing path.
         It will auto-disable upon model validation if it can't be found AND it's not $PATH.
         """
-        # Allow 'dbt' and 'dbtf' as special cases as they're expected to be on PATH
-        if v in ["dbt", "dbtf"]:
-            return v
         if v:
             p = Path(v).expanduser()
             if p.exists():
