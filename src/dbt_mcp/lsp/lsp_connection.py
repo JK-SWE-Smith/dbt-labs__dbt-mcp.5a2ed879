@@ -581,13 +581,10 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
         if not self.process:
             raise RuntimeError("LSP server is not running")
 
-        # Create notification message (no ID)
         message = JsonRpcMessage(
             method=method,
-            params=params,
         )
 
-        # Send the message
         self._send_message(message)
 
     def wait_for_notification(
