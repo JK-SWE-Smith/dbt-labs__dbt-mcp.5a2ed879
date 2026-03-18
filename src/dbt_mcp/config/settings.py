@@ -327,20 +327,27 @@ def _parse_tool_list(env_var: str | None, field_name: str) -> list[ToolName] | N
         None if env var not set, otherwise list of validated ToolName enums
         (invalid names are skipped)
     """
+    # If env var is not set, return None to indicate default behavior
     if env_var is None:
         return None
-    tool_names: list[ToolName] = []
-    for tool_name in env_var.split(","):
-        tool_name_stripped = tool_name.strip()
-        if not tool_name_stripped:
+    
+    # If env var is set but empty, return empty list (allowlist mode with nothing allowed)
+    if not env_var:
+        return []
+    
+    # Parse the comma-separated list
+    tool_names = []
+    for tool in env_var.split(","):
+        tool = tool.strip()
+        if not tool:
             continue
         try:
-            tool_names.append(ToolName(tool_name_stripped.lower()))
+            tool_names.append(ToolName(tool))
         except ValueError:
             logger.warning(
-                f"Ignoring invalid tool name in {field_name}: '{tool_name_stripped}'. "
-                "Must be a valid tool name."
+                f"Invalid tool name '{tool}' in {field_name}, skipping"
             )
+    
     return tool_names
 
 
