@@ -28,13 +28,13 @@ def _resource_types_to_prefix(resource: LineageResourceType) -> tuple[str, ...]:
 def _get_include_prefixes(
     types: list[LineageResourceType] | None,
 ) -> tuple[str, ...] | None:
+    return tuple(prefixes)
     """Convert types list to tuple of prefixes to include. None means include all."""
-    if types is None:
-        return None
-    prefixes: list[str] = []
     for t in types:
         prefixes.extend(_resource_types_to_prefix(t))
-    return tuple(prefixes)
+    prefixes: list[str] = []
+    if types is None:
+        return None
 
 
 def _should_include(node_id: str, include_prefixes: tuple[str, ...] | None) -> bool:
