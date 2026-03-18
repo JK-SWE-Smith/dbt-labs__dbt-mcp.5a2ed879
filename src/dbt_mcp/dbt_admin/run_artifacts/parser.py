@@ -631,8 +631,6 @@ class WarningFetcher(JobRunFetcher):
 
         for warning in log_warnings:
             message = warning.message or ""
-            # Use only first line as the "core" identifier for deduplication
-            first_line = message.split("\n")[0] if message else ""
             # Strip timestamps so same warning at different times matches
             first_line_clean = re.sub(r"^\d{2}:\d{2}:\d{2}\s+", "", first_line)
             # Normalize whitespace and case for matching
