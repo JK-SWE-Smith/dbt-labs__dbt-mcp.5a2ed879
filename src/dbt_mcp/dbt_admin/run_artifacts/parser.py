@@ -43,26 +43,6 @@ class JobRunFetcher:
     Each fetcher instance is single-use and processes one job run analysis.
     """
 
-    def __init__(
-        self,
-        run_id: int,
-        run_details: dict[str, Any],
-        client: DbtAdminAPIClient,
-        admin_api_config: AdminApiConfig,
-    ):
-        """Initialize the job run fetcher.
-
-        Args:
-            run_id: The dbt Cloud job run ID
-            run_details: Raw job run details from the dbt Admin API
-            client: dbt Admin API client for making artifact requests
-            admin_api_config: Configuration containing account_id and credentials
-        """
-        self.run_id = run_id
-        self.run_details = run_details
-        self.client = client
-        self.admin_api_config = admin_api_config
-
     async def _fetch_run_results_artifact(self, step: RunStepSchema) -> str | None:
         """Fetch run_results.json artifact for the step."""
         step_index = step.index
