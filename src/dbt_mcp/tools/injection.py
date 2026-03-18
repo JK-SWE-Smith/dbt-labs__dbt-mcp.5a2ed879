@@ -66,7 +66,6 @@ def adapt_with_mapper[R](
         return mapper(**mapper_args)
 
     def invoke_func(bound_args: inspect.BoundArguments, mapped_value: Any) -> Any:
-        func_args = {}
         for func_param in func_sig.parameters.values():
             if func_param.annotation == mapper_return_type:
                 func_args[func_param.name] = mapped_value
