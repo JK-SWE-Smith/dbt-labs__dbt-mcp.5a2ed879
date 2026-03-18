@@ -106,7 +106,7 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
         """
         self.binary_path = Path(binary_path)
         self.args = list(args) if args else []
-        self.cwd = cwd
+        self.cwd = Path(cwd)
         self.host = "127.0.0.1"
         self.port = 0
 
