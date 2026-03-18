@@ -72,59 +72,6 @@ class LSPClient(LSPClientProtocol):
 
             return result
 
-    async def get_column_lineage(
-        self,
-        model_id: str,
-        column_name: str,
-        timeout: float | None = None,
-    ) -> dict[str, Any]:
-        """Get column lineage information for a specific model column.
-
-        Args:
-            model_id: The dbt model identifier
-            column_name: The column name to trace lineage for
-
-        Returns:
-            Dictionary containing lineage information with 'nodes' key
-
-        Raises:
-            ValueError: If model_id or column_name is empty or invalid
-        """
-        if not isinstance(model_id, str) or not model_id:
-            raise InvalidParameterError(
-                f"model_id must be a non-empty string, got: {model_id!r}"
-            )
-        if not isinstance(column_name, str) or not column_name:
-            raise InvalidParameterError(
-                f"column_name must be a non-empty string, got: {column_name!r}"
-            )
-
-        if not self.lsp_connection.compiled():
-            await self.compile()
-
-        logger.info(f"Requesting column lineage for {model_id}.{column_name}")
-
-        model_selector = f"@{model_id}"
-        column_selector = f"+column:{model_id}.{column_name.upper()}+"
-        async with asyncio.timeout(timeout or self.timeout):
-            result = await self.lsp_connection.send_request(
-                "workspace/executeCommand",
-                {
-                    "command": "dbt.listNodes",
-                    "arguments": [model_selector, column_selector],
-                },
-            )
-            if not result:
-                return {"error": "No result from LSP"}
-
-            if "error" in result and result["error"] is not None:
-                return {"error": result["error"]}
-
-            if "nodes" in result and result["nodes"] is not None:
-                return {"nodes": result["nodes"]}
-
-            return result
-
     async def get_model_lineage(
         self, model_selector: str, timeout: float | None = None
     ) -> dict[str, Any]:
