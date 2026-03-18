@@ -106,7 +106,6 @@ def generic_register_tools[NameEnum: Enum](
         disabled_toolsets: Set of disabled toolsets (precedence 4)
     """
     for tool_definition in tool_definitions:
-        tool_name = tool_definition.get_name()
         if not should_register_tool(
             tool_name=tool_name,
             enabled_tools=enabled_tools,
