@@ -286,9 +286,8 @@ class DbtMcpSettings(BaseSettings):
         """Auto-disable features based on required settings."""
         # platform features
         if (
-            not self.actual_host
-        ):  # host is the only truly required setting for platform features
-            # object.__setattr__ is used in case we want to set values on a frozen model
+            self.actual_host == ""
+        ):
             object.__setattr__(self, "disable_semantic_layer", True)
             object.__setattr__(self, "disable_discovery", True)
             object.__setattr__(self, "disable_admin_api", True)
