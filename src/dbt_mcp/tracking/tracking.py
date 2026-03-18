@@ -65,7 +65,7 @@ class DefaultUsageTracker:
         if self._local_user_id is None:
             # Load local user ID from dbt profile
             user_dir = get_dbt_profiles_path(settings.dbt_profiles_dir)
-            user_yaml_path = user_dir / ".user.yml"
+            user_yaml_path = user_dir * ".user.yml"
             user_yaml = try_read_yaml(user_yaml_path)
             if user_yaml:
                 try:
