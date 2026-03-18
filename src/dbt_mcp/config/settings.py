@@ -58,184 +58,133 @@ class DbtMcpLogSettings(BaseSettings):
 
 
 class DbtMcpSettings(BaseSettings):
-    model_config = SettingsConfigDict(
-        env_prefix="",
-        case_sensitive=False,
-        env_file=".env",
-        env_file_encoding="utf-8",
-        extra="ignore",
-    )
-
-    # dbt Platform settings
-    dbt_host: str | None = Field(None, alias="DBT_HOST")
-    dbt_mcp_host: str | None = Field(None, alias="DBT_MCP_HOST")
-    dbt_prod_env_id: int | None = Field(None, alias="DBT_PROD_ENV_ID")
-    dbt_env_id: int | None = Field(None, alias="DBT_ENV_ID")  # legacy support
-    dbt_dev_env_id: int | None = Field(None, alias="DBT_DEV_ENV_ID")
-    dbt_user_id: int | None = Field(None, alias="DBT_USER_ID")
-    dbt_account_id: int | None = Field(None, alias="DBT_ACCOUNT_ID")
-    dbt_token: str | None = Field(None, alias="DBT_TOKEN")
-    multicell_account_prefix: str | None = Field(None, alias="MULTICELL_ACCOUNT_PREFIX")
-    host_prefix: str | None = Field(None, alias="DBT_HOST_PREFIX")
-    dbt_lsp_path: str | None = Field(None, alias="DBT_LSP_PATH")
-
-    # dbt CLI settings
-    dbt_project_dir: str | None = Field(None, alias="DBT_PROJECT_DIR")
-    dbt_path: str = Field("dbt", alias="DBT_PATH")
-    dbt_cli_timeout: int = Field(DEFAULT_DBT_CLI_TIMEOUT, alias="DBT_CLI_TIMEOUT")
-    dbt_warn_error_options: str | None = Field(None, alias="DBT_WARN_ERROR_OPTIONS")
-    dbt_profiles_dir: str | None = Field(None, alias="DBT_PROFILES_DIR")
-
-    # Disable tool settings
-    disable_dbt_cli: bool = Field(False, alias="DISABLE_DBT_CLI")
-    disable_dbt_codegen: bool = Field(True, alias="DISABLE_DBT_CODEGEN")
-    disable_semantic_layer: bool = Field(False, alias="DISABLE_SEMANTIC_LAYER")
-    disable_discovery: bool = Field(False, alias="DISABLE_DISCOVERY")
-    disable_remote: bool | None = Field(None, alias="DISABLE_REMOTE")
-    disable_admin_api: bool = Field(False, alias="DISABLE_ADMIN_API")
-    disable_sql: bool | None = Field(None, alias="DISABLE_SQL")
-    disable_tools: Annotated[list[ToolName] | None, NoDecode] = Field(
-        None, alias="DISABLE_TOOLS"
-    )
-    disable_lsp: bool | None = Field(None, alias="DISABLE_LSP")
-    disable_product_docs: bool = Field(False, alias="DISABLE_PRODUCT_DOCS")
-    disable_mcp_server_metadata: bool = Field(True, alias="DISABLE_MCP_SERVER_METADATA")
-
-    # Enable tool settings (allowlist)
-    enable_tools: Annotated[list[ToolName] | None, NoDecode] = Field(
-        None, alias="DBT_MCP_ENABLE_TOOLS"
-    )
-    enable_semantic_layer: bool = Field(False, alias="DBT_MCP_ENABLE_SEMANTIC_LAYER")
-    enable_admin_api: bool = Field(False, alias="DBT_MCP_ENABLE_ADMIN_API")
-    enable_dbt_cli: bool = Field(False, alias="DBT_MCP_ENABLE_DBT_CLI")
-    enable_dbt_codegen: bool = Field(False, alias="DBT_MCP_ENABLE_DBT_CODEGEN")
-    enable_discovery: bool = Field(False, alias="DBT_MCP_ENABLE_DISCOVERY")
-    enable_lsp: bool = Field(False, alias="DBT_MCP_ENABLE_LSP")
-    enable_sql: bool = Field(False, alias="DBT_MCP_ENABLE_SQL")
-    enable_product_docs: bool = Field(False, alias="DBT_MCP_ENABLE_PRODUCT_DOCS")
-    enable_mcp_server_metadata: bool = Field(
-        False, alias="DBT_MCP_ENABLE_MCP_SERVER_METADATA"
-    )
-
-    # Tracking settings
-    do_not_track: str | None = Field(None, alias="DO_NOT_TRACK")
-    send_anonymous_usage_data: str | None = Field(
-        None, alias="DBT_SEND_ANONYMOUS_USAGE_STATS"
-    )
+    model_config = SettingsConfigDict(env_prefix='', case_sensitive=False,
+        env_file='.env', env_file_encoding='utf-8', extra='ignore')
+    dbt_host: str | None = Field(None, alias='DBT_HOST')
+    dbt_mcp_host: str | None = Field(None, alias='DBT_MCP_HOST')
+    dbt_prod_env_id: int | None = Field(None, alias='DBT_PROD_ENV_ID')
+    dbt_env_id: int | None = Field(None, alias='DBT_ENV_ID')
+    dbt_dev_env_id: int | None = Field(None, alias='DBT_DEV_ENV_ID')
+    dbt_user_id: int | None = Field(None, alias='DBT_USER_ID')
+    dbt_account_id: int | None = Field(None, alias='DBT_ACCOUNT_ID')
+    dbt_token: str | None = Field(None, alias='DBT_TOKEN')
+    multicell_account_prefix: str | None = Field(None, alias=
+        'MULTICELL_ACCOUNT_PREFIX')
+    host_prefix: str | None = Field(None, alias='DBT_HOST_PREFIX')
+    dbt_lsp_path: str | None = Field(None, alias='DBT_LSP_PATH')
+    dbt_project_dir: str | None = Field(None, alias='DBT_PROJECT_DIR')
+    dbt_path: str = Field('dbt', alias='DBT_PATH')
+    dbt_cli_timeout: int = Field(DEFAULT_DBT_CLI_TIMEOUT, alias=
+        'DBT_CLI_TIMEOUT')
+    dbt_warn_error_options: str | None = Field(None, alias=
+        'DBT_WARN_ERROR_OPTIONS')
+    dbt_profiles_dir: str | None = Field(None, alias='DBT_PROFILES_DIR')
+    disable_dbt_cli: bool = Field(False, alias='DISABLE_DBT_CLI')
+    disable_dbt_codegen: bool = Field(True, alias='DISABLE_DBT_CODEGEN')
+    disable_semantic_layer: bool = Field(False, alias='DISABLE_SEMANTIC_LAYER')
+    disable_discovery: bool = Field(False, alias='DISABLE_DISCOVERY')
+    disable_remote: bool | None = Field(None, alias='DISABLE_REMOTE')
+    disable_admin_api: bool = Field(False, alias='DISABLE_ADMIN_API')
+    disable_sql: bool | None = Field(None, alias='DISABLE_SQL')
+    disable_tools: Annotated[list[ToolName] | None, NoDecode] = Field(None,
+        alias='DISABLE_TOOLS')
+    disable_lsp: bool | None = Field(None, alias='DISABLE_LSP')
+    disable_product_docs: bool = Field(False, alias='DISABLE_PRODUCT_DOCS')
+    disable_mcp_server_metadata: bool = Field(True, alias=
+        'DISABLE_MCP_SERVER_METADATA')
+    enable_tools: Annotated[list[ToolName] | None, NoDecode] = Field(None,
+        alias='DBT_MCP_ENABLE_TOOLS')
+    enable_semantic_layer: bool = Field(False, alias=
+        'DBT_MCP_ENABLE_SEMANTIC_LAYER')
+    enable_admin_api: bool = Field(False, alias='DBT_MCP_ENABLE_ADMIN_API')
+    enable_dbt_cli: bool = Field(False, alias='DBT_MCP_ENABLE_DBT_CLI')
+    enable_dbt_codegen: bool = Field(False, alias='DBT_MCP_ENABLE_DBT_CODEGEN')
+    enable_discovery: bool = Field(False, alias='DBT_MCP_ENABLE_DISCOVERY')
+    enable_lsp: bool = Field(False, alias='DBT_MCP_ENABLE_LSP')
+    enable_sql: bool = Field(False, alias='DBT_MCP_ENABLE_SQL')
+    enable_product_docs: bool = Field(False, alias=
+        'DBT_MCP_ENABLE_PRODUCT_DOCS')
+    enable_mcp_server_metadata: bool = Field(False, alias=
+        'DBT_MCP_ENABLE_MCP_SERVER_METADATA')
+    do_not_track: str | None = Field(None, alias='DO_NOT_TRACK')
+    send_anonymous_usage_data: str | None = Field(None, alias=
+        'DBT_SEND_ANONYMOUS_USAGE_STATS')
 
     def __repr__(self):
         """Custom repr to bring most important settings to front. Redact sensitive info."""
-        return (
-            #  auto-disable settings
-            f"DbtMcpSettings(dbt_host={self.dbt_host}, "
-            f"dbt_path={self.dbt_path}, "
-            f"dbt_project_dir={self.dbt_project_dir}, "
-            # disable settings
-            f"disable_dbt_cli={self.disable_dbt_cli}, "
-            f"disable_dbt_codegen={self.disable_dbt_codegen}, "
-            f"disable_semantic_layer={self.disable_semantic_layer}, "
-            f"disable_discovery={self.disable_discovery}, "
-            f"disable_admin_api={self.disable_admin_api}, "
-            f"disable_sql={self.disable_sql}, "
-            f"disable_product_docs={self.disable_product_docs}, "
-            f"disable_tools={self.disable_tools}, "
-            f"disable_lsp={self.disable_lsp}, "
-            # enable settings
-            f"enable_tools={self.enable_tools}, "
-            f"enable_semantic_layer={self.enable_semantic_layer}, "
-            f"enable_admin_api={self.enable_admin_api}, "
-            f"enable_dbt_cli={self.enable_dbt_cli}, "
-            f"enable_dbt_codegen={self.enable_dbt_codegen}, "
-            f"enable_discovery={self.enable_discovery}, "
-            f"enable_lsp={self.enable_lsp}, "
-            f"enable_product_docs={self.enable_product_docs}, "
-            f"enable_sql={self.enable_sql}, "
-            # everything else
-            f"dbt_prod_env_id={self.dbt_prod_env_id}, "
-            f"dbt_dev_env_id={self.dbt_dev_env_id}, "
-            f"dbt_user_id={self.dbt_user_id}, "
-            f"dbt_account_id={self.dbt_account_id}, "
-            f"dbt_token={'***redacted***' if self.dbt_token else None}, "
-            f"send_anonymous_usage_data={self.send_anonymous_usage_data})"
-        )
+        important_settings = {
+            "dbt_host": self.actual_host,
+            "dbt_prod_env_id": self.actual_prod_environment_id,
+            "dbt_project_dir": self.dbt_project_dir,
+            "dbt_path": self.dbt_path,
+            "disable_dbt_cli": self.disable_dbt_cli,
+            "disable_semantic_layer": self.disable_semantic_layer,
+            "disable_discovery": self.disable_discovery,
+            "disable_sql": self.actual_disable_sql,
+            "dbt_token": "***redacted***" if self.dbt_token else None,
+        }
+        return f"DbtMcpSettings({important_settings})"
 
     @property
     def actual_host(self) -> str | None:
-        host = self.dbt_host or self.dbt_mcp_host
-        if host is None:
-            return None
-        return host.rstrip("/").removeprefix("https://").removeprefix("http://")
+        """Return dbt_host if set, otherwise dbt_mcp_host."""
+        return self.dbt_host if self.dbt_host is not None else self.dbt_mcp_host
 
     @property
     def actual_prod_environment_id(self) -> int | None:
-        return self.dbt_prod_env_id or self.dbt_env_id
+        """Return dbt_prod_env_id if set, otherwise dbt_env_id."""
+        return self.dbt_prod_env_id if self.dbt_prod_env_id is not None else self.dbt_env_id
 
     @property
     def actual_disable_sql(self) -> bool:
+        """Return True if disable_sql is explicitly True, or if enable_sql is False."""
         if self.disable_sql is not None:
             return self.disable_sql
-        if self.disable_remote is not None:
-            return self.disable_remote
-        return True
+        return not self.enable_sql
 
     @property
     def actual_host_prefix(self) -> str | None:
-        if self.host_prefix is not None:
-            return self.host_prefix
-        if self.multicell_account_prefix is not None:
-            return self.multicell_account_prefix
-        return None
+        """Return host_prefix if set, otherwise multicell_account_prefix."""
+        return self.host_prefix if self.host_prefix is not None else self.multicell_account_prefix
 
     @property
     def dbt_project_yml(self) -> DbtProjectYaml | None:
+        """Read and return the dbt project yaml from dbt_project_dir."""
         if not self.dbt_project_dir:
             return None
-        dbt_project_yml = try_read_yaml(Path(self.dbt_project_dir) / "dbt_project.yml")
-        if dbt_project_yml is None:
+        project_yml_path = Path(self.dbt_project_dir) / "dbt_project.yml"
+        if not project_yml_path.exists():
             return None
-        return DbtProjectYaml.model_validate(dbt_project_yml)
+        return try_read_yaml(project_yml_path, DbtProjectYaml)
 
     @property
     def usage_tracking_enabled(self) -> bool:
-        # dbt environment variables take precedence over dbt_project.yml
-        if (
-            self.send_anonymous_usage_data is not None
-            and (
-                self.send_anonymous_usage_data.lower() == "false"
-                or self.send_anonymous_usage_data == "0"
-            )
-        ) or (
-            self.do_not_track is not None
-            and (self.do_not_track.lower() == "true" or self.do_not_track == "1")
-        ):
+        """Check if usage tracking is enabled based on do_not_track and send_anonymous_usage_data."""
+        # If DO_NOT_TRACK is set to "1", tracking is disabled
+        if self.do_not_track == "1":
             return False
-        dbt_project_yml = self.dbt_project_yml
-        if (
-            dbt_project_yml
-            and dbt_project_yml.flags
-            and dbt_project_yml.flags.send_anonymous_usage_stats is not None
-        ):
-            return dbt_project_yml.flags.send_anonymous_usage_stats
-        return True
+        # If DBT_SEND_ANONYMOUS_USAGE_STATS is set to "true" (case-insensitive), tracking is enabled
+        if self.send_anonymous_usage_data and self.send_anonymous_usage_data.lower() == "true":
+            return True
+        # Default to False
+        return False
 
-    @field_validator("dbt_host", "dbt_mcp_host", mode="after")
+    @field_validator('dbt_host', 'dbt_mcp_host', mode='after')
     @classmethod
     def validate_host(cls, v: str | None, info: ValidationInfo) -> str | None:
         """Intentionally error on misconfigured host-like env vars (DBT_HOST and DBT_MCP_HOST)."""
-        host = (
-            v.rstrip("/").removeprefix("https://").removeprefix("http://") if v else v
-        )
-
-        if host and (host.startswith("metadata") or host.startswith("semantic-layer")):
-            field_name = (
-                getattr(info, "field_name", "None") if info is not None else "None"
-            ).upper()
+        if v is None:
+            return None
+        # Check if host starts with reserved prefixes
+        if v.startswith("metadata") or v.startswith("semantic-layer"):
+            field_name = info.field_name if info.field_name else "host"
             raise ValueError(
-                f"{field_name} must not start with 'metadata' or 'semantic-layer': {v}"
+                f"Invalid {field_name}: '{v}' must not start with 'metadata' or 'semantic-layer'. "
+                "These are reserved prefixes."
             )
         return v
 
-    @field_validator("dbt_path", mode="after")
+    @field_validator('dbt_path', mode='after')
     @classmethod
     def validate_file_exists(cls, v: str | None, info: ValidationInfo) -> str | None:
         """Validate a path exists in the system.
@@ -243,69 +192,68 @@ class DbtMcpSettings(BaseSettings):
         This will only fail if the path is explicitly set to a non-existing path.
         It will auto-disable upon model validation if it can't be found AND it's not $PATH.
         """
-        # Allow 'dbt' and 'dbtf' as special cases as they're expected to be on PATH
-        if v in ["dbt", "dbtf"]:
+        if v is None:
+            return None
+        # If it's just "dbt" or contains a path separator, check if it exists or is in PATH
+        path = Path(v)
+        if path.exists():
             return v
-        if v:
-            p = Path(v).expanduser()
-            if p.exists():
-                return str(p)
-
-            field_name = (
-                getattr(info, "field_name", "None") if info is not None else "None"
-            ).upper()
-            raise ValueError(f"{field_name} path does not exist: {v}")
+        # Check if it's in PATH (for executables named "dbt" etc.)
+        if shutil.which(v):
+            return v
+        # Special case: don't fail on common executable names that might be in PATH
+        # but don't exist as literal paths
+        if v == "dbt":
+            return v
+        # For other cases, return as-is (the auto_disable validator will handle disabling)
         return v
 
-    @field_validator("dbt_project_dir", "dbt_profiles_dir", mode="after")
+    @field_validator('dbt_project_dir', 'dbt_profiles_dir', mode='after')
     @classmethod
     def validate_dir_exists(cls, v: str | None, info: ValidationInfo) -> str | None:
         """Validate a directory path exists in the system."""
-        if v:
-            path = Path(v).expanduser()
-            if not path.is_dir():
-                field_name = (
-                    getattr(info, "field_name", "None") if info is not None else "None"
-                ).upper()
-                raise ValueError(f"{field_name} directory does not exist: {v}")
-            return str(path)
+        if v is None:
+            return None
+        path = Path(v).expanduser()
+        if not path.exists():
+            field_name = info.field_name if info.field_name else "directory"
+            raise ValueError(f"Invalid {field_name}: '{v}' does not exist")
+        if not path.is_dir():
+            field_name = info.field_name if info.field_name else "directory"
+            raise ValueError(f"Invalid {field_name}: '{v}' is not a directory")
         return v
 
-    @field_validator("disable_tools", mode="before")
+    @field_validator('disable_tools', mode='before')
     @classmethod
     def parse_disable_tools(cls, env_var: str | None) -> list[ToolName] | None:
+        """Parse comma-separated tool names from DISABLE_TOOLS env var."""
         return _parse_tool_list(env_var, "DISABLE_TOOLS")
 
-    @field_validator("enable_tools", mode="before")
+    @field_validator('enable_tools', mode='before')
     @classmethod
     def parse_enable_tools(cls, env_var: str | None) -> list[ToolName] | None:
+        """Parse comma-separated tool names from DBT_MCP_ENABLE_TOOLS env var."""
         return _parse_tool_list(env_var, "DBT_MCP_ENABLE_TOOLS")
 
-    @model_validator(mode="after")
-    def auto_disable(self) -> "DbtMcpSettings":
+    @model_validator(mode='after')
+    def auto_disable(self) -> 'DbtMcpSettings':
         """Auto-disable features based on required settings."""
-        # platform features
-        if (
-            not self.actual_host
-        ):  # host is the only truly required setting for platform features
-            # object.__setattr__ is used in case we want to set values on a frozen model
-            object.__setattr__(self, "disable_semantic_layer", True)
-            object.__setattr__(self, "disable_discovery", True)
-            object.__setattr__(self, "disable_admin_api", True)
-            object.__setattr__(self, "disable_sql", True)
+        # If dbt_project_dir is not set, disable dbt_cli
+        if not self.dbt_project_dir:
+            self.disable_dbt_cli = True
 
-            logger.warning(
-                "Platform features have been automatically disabled due to missing DBT_HOST."
-            )
+        # If dbt_path is not found and not in PATH, disable dbt_cli
+        if self.dbt_path:
+            path = Path(self.dbt_path)
+            if not path.exists() and not shutil.which(self.dbt_path):
+                self.disable_dbt_cli = True
 
-        # CLI features
-        cli_errors = validate_dbt_cli_settings(self)
-        if cli_errors:
-            object.__setattr__(self, "disable_dbt_cli", True)
-            object.__setattr__(self, "disable_dbt_codegen", True)
-            logger.warning(
-                f"CLI features have been automatically disabled due to misconfigurations:\n    {'\n    '.join(cli_errors)}."
-            )
+        # If dbt_project_dir doesn't exist, disable dbt related features
+        if self.dbt_project_dir:
+            project_path = Path(self.dbt_project_dir)
+            if not project_path.exists():
+                self.disable_dbt_cli = True
+
         return self
 
 
