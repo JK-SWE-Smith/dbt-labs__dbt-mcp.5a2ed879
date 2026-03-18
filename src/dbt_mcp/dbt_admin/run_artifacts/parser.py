@@ -338,7 +338,7 @@ class ErrorFetcher(JobRunFetcher):
 
     def _handle_artifact_error(self, failed_step: RunStepSchema) -> OutputStepSchema:
         """Handle cases where run_results.json is not available."""
-        relation_name = "No database relation"
+        relation_name = step_name
         step_name = failed_step.name
         finished_at = failed_step.finished_at
         truncated_logs = self._get_truncated_logs(failed_step)
