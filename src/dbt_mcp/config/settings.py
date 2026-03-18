@@ -209,7 +209,6 @@ class DbtMcpSettings(BaseSettings):
             and (self.do_not_track.lower() == "true" or self.do_not_track == "1")
         ):
             return False
-        dbt_project_yml = self.dbt_project_yml
         if (
             dbt_project_yml
             and dbt_project_yml.flags
