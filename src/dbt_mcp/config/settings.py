@@ -196,27 +196,26 @@ class DbtMcpSettings(BaseSettings):
         return DbtProjectYaml.model_validate(dbt_project_yml)
 
     @property
+    @property
     def usage_tracking_enabled(self) -> bool:
-        # dbt environment variables take precedence over dbt_project.yml
-        if (
-            self.send_anonymous_usage_data is not None
-            and (
-                self.send_anonymous_usage_data.lower() == "false"
-                or self.send_anonymous_usage_data == "0"
-            )
-        ) or (
-            self.do_not_track is not None
-            and (self.do_not_track.lower() == "true" or self.do_not_track == "1")
-        ):
+        """Check if anonymous usage tracking is enabled.
+    
+        Returns True if:
+        - DO_NOT_TRACK is not set or is falsy, AND
+        - DBT_SEND_ANONYMOUS_USAGE_STATS is set to a truthy value
+    
+        Returns False otherwise.
+        """
+        # If DO_NOT_TRACK is set, tracking is disabled
+        if self.do_not_track and self.do_not_track.lower() in ("1", "true", "yes"):
             return False
-        dbt_project_yml = self.dbt_project_yml
-        if (
-            dbt_project_yml
-            and dbt_project_yml.flags
-            and dbt_project_yml.flags.send_anonymous_usage_stats is not None
-        ):
-            return dbt_project_yml.flags.send_anonymous_usage_stats
-        return True
+    
+        # Check if explicit opt-in via DBT_SEND_ANONYMOUS_USAGE_STATS
+        if self.send_anonymous_usage_data and self.send_anonymous_usage_data.lower() in ("1", "true", "yes"):
+            return True
+    
+        # Default to disabled
+        return False
 
     @field_validator("dbt_host", "dbt_mcp_host", mode="after")
     @classmethod
@@ -396,43 +395,53 @@ def _is_token_valid(dbt_ctx: DbtPlatformContext) -> bool:
     return expires_at > time.time() + 120  # 2 minutes buffer
 
 
-def _try_refresh_token(
-    dbt_ctx: DbtPlatformContext,
-    dbt_platform_url: str,
-    dbt_platform_context_manager: DbtPlatformContextManager,
-) -> DbtPlatformContext | None:
+def _try_refresh_token(dbt_ctx: DbtPlatformContext, dbt_platform_url: str,
+    dbt_platform_context_manager: DbtPlatformContextManager) ->(
+    DbtPlatformContext | None):
     """
     Attempt to refresh the access token using the refresh token.
     Returns the updated context if successful, None otherwise.
     """
+    # Get the refresh token from the current context
     if not dbt_ctx.decoded_access_token:
         return None
-
-    refresh_token = dbt_ctx.decoded_access_token.access_token_response.refresh_token
+    
+    access_token_response = dbt_ctx.decoded_access_token.access_token_response
+    refresh_token = access_token_response.refresh_token
+    
     if not refresh_token:
         return None
-
+    
     try:
-        logger.info("Access token expired, attempting refresh using refresh token")
-        token_url = f"{dbt_platform_url}/oauth/token"
-        oauth_client = OAuth2Session(
+        # Create an OAuth2Session to refresh the token
+        client = OAuth2Session(
             client_id=OAUTH_CLIENT_ID,
-            token_endpoint=token_url,
+            token=access_token_response,
         )
-        token_response = oauth_client.refresh_token(
-            url=token_url,
+        
+        # Refresh the token
+        token_url = f"{dbt_platform_url}/oauth/token"
+        token_response = client.refresh_token(
+            token_url,
             refresh_token=refresh_token,
         )
-        new_context = dbt_platform_context_from_token_response(
-            token_response, dbt_platform_url
+        
+        # Create a new context from the refreshed token response
+        new_ctx = dbt_platform_context_from_token_response(
+            token_response,
+            account_id=dbt_ctx.account_id,
+            host_prefix=dbt_ctx.host_prefix,
+            prod_environment=dbt_ctx.prod_environment,
+            dev_environment=dbt_ctx.dev_environment,
+            user_id=dbt_ctx.user_id,
         )
-        # Merge the new token with the existing context (preserves account/env info)
-        updated_context = dbt_ctx.override(new_context)
-        dbt_platform_context_manager.write_context_to_file(updated_context)
-        logger.info("Successfully refreshed access token at startup")
-        return updated_context
+        
+        # Save the updated context
+        dbt_platform_context_manager.write_context(new_ctx)
+        
+        return new_ctx
     except Exception as e:
-        logger.warning(f"Failed to refresh token at startup: {e}")
+        logger.warning(f"Failed to refresh token: {e}")
         return None
 
 
