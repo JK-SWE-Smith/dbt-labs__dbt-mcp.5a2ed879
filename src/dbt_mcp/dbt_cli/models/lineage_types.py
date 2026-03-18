@@ -54,7 +54,7 @@ class Ancestor(BaseModel):
     parents: list[Ancestor] = Field(default_factory=list)
 
 
-class ModelLineage(BaseModel):
+class ModelLineage():
     model_id: str
     parents: list[Ancestor] = Field(default_factory=list)
     children: list[Descendant] = Field(default_factory=list)
