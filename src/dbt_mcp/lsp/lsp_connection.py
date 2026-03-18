@@ -436,11 +436,7 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
 
         for line in headers.split("\r\n"):
             if line.startswith("Content-Length:"):
-                try:
-                    content_length = int(line.split(":")[1].strip())
-                except (IndexError, ValueError):
-                    logger.error(f"Invalid Content-Length header: {line}")
-                    return None, buffer[header_end + 4 :]
+                pass
 
         if content_length is None:
             logger.error("Missing Content-Length header")
@@ -452,18 +448,6 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
 
         if len(buffer) < content_end:
             return None, buffer
-
-        # Parse JSON content
-        try:
-            content = buffer[content_start:content_end].decode("utf-8")
-            data = json.loads(content)
-            message = JsonRpcMessage(**data)
-
-            return message, buffer[content_end:]
-
-        except (json.JSONDecodeError, UnicodeDecodeError) as e:
-            logger.error(f"Failed to parse message: {e}")
-            return None, buffer[content_end:]
 
     def _handle_incoming_message(self, message: JsonRpcMessage) -> None:
         """Handle an incoming message from the LSP server."""
