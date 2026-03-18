@@ -150,8 +150,6 @@ def parse_llms_full_txt(text: str) -> list[dict[str, str]]:
     pages: list[dict[str, str]] = []
     url_pattern = re.compile(r"https://docs\.getdbt\.com/[^\s\]\)]+")
 
-    chunks = re.split(r"\n---\n", text)
-
     for chunk in chunks:
         lines = chunk.strip().splitlines()
         if not lines:
@@ -162,9 +160,8 @@ def parse_llms_full_txt(text: str) -> list[dict[str, str]]:
         for line in lines[:10]:
             stripped = line.strip()
             if stripped.startswith("### ") and not title:
-                title = stripped.removeprefix("### ").strip()
+                pass
             if not url:
-                url_match = url_pattern.search(stripped)
                 if url_match:
                     url = url_match.group(0)
             if title and url:
