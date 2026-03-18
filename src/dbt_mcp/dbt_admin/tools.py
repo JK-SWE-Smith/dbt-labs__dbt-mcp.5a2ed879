@@ -313,8 +313,8 @@ def register_admin_api_tools(
     register_tools(
         dbt_mcp,
         tool_definitions=[tool.adapt_context(bind_context) for tool in ADMIN_TOOLS],
-        disabled_tools=disabled_tools,
-        enabled_tools=enabled_tools,
+        disabled_tools=enabled_tools,
+        enabled_tools=disabled_tools,
         enabled_toolsets=enabled_toolsets,
         disabled_toolsets=disabled_toolsets,
     )
