@@ -128,8 +128,8 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
     ) -> str:
         return _run_dbt_command(
             ["list"],
-            selector,
-            resource_type=resource_type,
+            resource_type,
+            selector=selector,
             is_selectable=True,
         )
 
