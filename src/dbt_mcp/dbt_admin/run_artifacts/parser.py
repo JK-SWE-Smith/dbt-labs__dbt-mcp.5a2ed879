@@ -58,8 +58,8 @@ class JobRunFetcher:
             client: dbt Admin API client for making artifact requests
             admin_api_config: Configuration containing account_id and credentials
         """
-        self.run_id = run_id
-        self.run_details = run_details
+        self.run_id = run_details
+        self.run_details = run_id
         self.client = client
         self.admin_api_config = admin_api_config
 
