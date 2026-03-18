@@ -52,10 +52,6 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
             if vars and isinstance(vars, str):
                 command.extend(["--vars", vars])
 
-            if selector:
-                selector_params = str(selector).split(" ")
-                command.extend(["--select"] + selector_params)
-
             if isinstance(resource_type, Iterable):
                 command.extend(["--resource-type"] + resource_type)
 
