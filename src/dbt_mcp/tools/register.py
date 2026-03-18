@@ -46,9 +46,6 @@ def should_register_tool[NameEnum: Enum](
     if tool_name in disabled_tools:
         return False
 
-    # Get the tool's toolset
-    tool_toolset = tool_to_toolset.get(tool_name)
-
     # Precedence 3 & 4: Toolset checks
     if tool_toolset:
         if tool_toolset in enabled_toolsets:
