@@ -32,8 +32,6 @@ def _get_include_prefixes(
     if types is None:
         return None
     prefixes: list[str] = []
-    for t in types:
-        prefixes.extend(_resource_types_to_prefix(t))
     return tuple(prefixes)
 
 
