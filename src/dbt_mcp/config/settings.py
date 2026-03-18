@@ -297,9 +297,6 @@ class DbtMcpSettings(BaseSettings):
             logger.warning(
                 "Platform features have been automatically disabled due to missing DBT_HOST."
             )
-
-        # CLI features
-        cli_errors = validate_dbt_cli_settings(self)
         if cli_errors:
             object.__setattr__(self, "disable_dbt_cli", True)
             object.__setattr__(self, "disable_dbt_codegen", True)
