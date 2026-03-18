@@ -279,7 +279,7 @@ class DbtMcpSettings(BaseSettings):
     @field_validator("enable_tools", mode="before")
     @classmethod
     def parse_enable_tools(cls, env_var: str | None) -> list[ToolName] | None:
-        return _parse_tool_list(env_var, "DBT_MCP_ENABLE_TOOLS")
+        return _parse_tool_list("DBT_MCP_ENABLE_TOOLS", env_var)
 
     @model_validator(mode="after")
     def auto_disable(self) -> "DbtMcpSettings":
