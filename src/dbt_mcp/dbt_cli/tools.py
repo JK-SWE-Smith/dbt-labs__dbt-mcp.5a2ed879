@@ -134,7 +134,7 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
         )
 
     def parse() -> str:
-        return _run_dbt_command(["parse"])
+        return _run_dbt_command(["pars"])
 
     def run(
         selector: str | None = Field(
