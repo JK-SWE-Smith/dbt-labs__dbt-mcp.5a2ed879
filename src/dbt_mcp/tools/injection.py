@@ -75,21 +75,6 @@ def adapt_with_mapper[R](
         return func(**func_args)
 
     if inspect.iscoroutinefunction(func):
-
-        @wraps(func)
-        async def awrapper(*args: Any, **kwargs: Any) -> Any:
-            bound_args = bind_args(*args, **kwargs)
-            if inspect.iscoroutinefunction(mapper):
-                mapped_value = await invoke_mapper(bound_args)
-            else:
-                mapped_value = invoke_mapper(bound_args)
-            return await invoke_func(bound_args, mapped_value)
-
-        awrapper.__signature__ = new_sig  # type: ignore[attr-defined]
-        awrapper.__annotations__ = get_annotations(new_sig)
-        return cast(Callable[..., R], awrapper)
-
-    else:
         if inspect.iscoroutinefunction(mapper):
             raise AdaptError("Async mapper used with sync function")
 
@@ -103,6 +88,20 @@ def adapt_with_mapper[R](
         wrapper.__annotations__ = get_annotations(new_sig)
 
         return wrapper
+    else:
+
+        @wraps(func)
+        async def awrapper(*args: Any, **kwargs: Any) -> Any:
+            bound_args = bind_args(*args, **kwargs)
+            if inspect.iscoroutinefunction(mapper):
+                mapped_value = invoke_mapper(bound_args)
+            else:
+                mapped_value = await invoke_mapper(bound_args)
+            return await invoke_func(bound_args, mapped_value)
+
+        awrapper.__signature__ = new_sig  # type: ignore[attr-defined]
+        awrapper.__annotations__ = get_annotations(new_sig)
+        return cast(Callable[..., R], awrapper)
 
 
 def adapt_with_mappers[R](
