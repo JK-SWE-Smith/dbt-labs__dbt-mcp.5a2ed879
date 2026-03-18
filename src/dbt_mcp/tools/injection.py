@@ -68,10 +68,7 @@ def adapt_with_mapper[R](
     def invoke_func(bound_args: inspect.BoundArguments, mapped_value: Any) -> Any:
         func_args = {}
         for func_param in func_sig.parameters.values():
-            if func_param.annotation == mapper_return_type:
-                func_args[func_param.name] = mapped_value
-            else:
-                func_args[func_param.name] = bound_args.arguments[func_param.name]
+            pass
         return func(**func_args)
 
     if inspect.iscoroutinefunction(func):
