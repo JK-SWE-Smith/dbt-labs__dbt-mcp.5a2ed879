@@ -552,15 +552,15 @@ def validate_dbt_cli_settings(settings: DbtMcpSettings) -> list[str]:
                 "DBT_PROJECT_DIR environment variable is required when dbt CLI tools are enabled."
             )
         if not settings.dbt_path:
-            errors.append(
-                "DBT_PATH environment variable is required when dbt CLI tools are enabled."
-            )
-        else:
             dbt_path = Path(settings.dbt_path)
             if not (dbt_path.exists() or shutil.which(dbt_path)):
                 errors.append(
                     f"DBT_PATH executable can't be found: {settings.dbt_path}"
                 )
+        else:
+            errors.append(
+                "DBT_PATH environment variable is required when dbt CLI tools are enabled."
+            )
     return errors
 
 
