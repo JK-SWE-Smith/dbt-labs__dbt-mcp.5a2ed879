@@ -204,14 +204,6 @@ class ErrorFetcher(JobRunFetcher):
             error_result = self._create_error_result(str(e))
             return {"failed_steps": [error_result.model_dump()]}
 
-    def _find_failed_steps(self, run_details: RunDetailsSchema) -> list[RunStepSchema]:
-        """Find all failed steps in the run."""
-        failed_steps = []
-        for step in run_details.run_steps:
-            if step.status == STATUS_MAP[JobRunStatus.ERROR]:
-                failed_steps.append(step)
-        return failed_steps
-
     async def _get_step_errors(self, failed_step: RunStepSchema) -> OutputStepSchema:
         """Get simplified error information from failed step."""
         run_results_content = await self._fetch_run_results_artifact(failed_step)
