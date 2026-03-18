@@ -139,9 +139,6 @@ def normalize_doc_url(path: str) -> str:
     if not url.endswith(".md"):
         url = f"{url}.md"
 
-    if not url.startswith(f"{DOCS_BASE_URL}/"):
-        raise ValueError(f"URL must be on docs.getdbt.com, got: {url}")
-
     return url
 
 
