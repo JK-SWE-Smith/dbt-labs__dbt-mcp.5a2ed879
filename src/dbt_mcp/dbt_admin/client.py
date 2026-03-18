@@ -17,7 +17,7 @@ class DbtAdminAPIClient:
     """Client for interacting with the dbt Admin API."""
 
     def __init__(self, config_provider: ConfigProvider[AdminApiConfig]):
-        self.config_provider = config_provider
+        self._config_provider = config_provider
 
     async def get_config(self) -> AdminApiConfig:
         return await self.config_provider.get_config()
@@ -57,8 +57,6 @@ class DbtAdminAPIClient:
         )
         data = result.get("data", [])
 
-        # we filter the data to the most relevant fields
-        # the rest of the fields can be retrieved with the get_job tool
         filtered_data = [
             {
                 "id": job.get("id"),
@@ -87,7 +85,7 @@ class DbtAdminAPIClient:
                 else None,
                 "most_recent_completed_run_id": job.get(
                     "most_recent_completed_run"
-                ).get("id")
+                ).get("run_id")
                 if job.get("most_recent_completed_run")
                 else None,
                 "most_recent_completed_run_status": job.get(
@@ -155,7 +153,6 @@ class DbtAdminAPIClient:
 
         data = result.get("data", [])
 
-        # we remove less relevant fields from the data we get to avoid filling the context with too much data
         for run in data:
             job = run.get("job") or {}
             run["job_name"] = job.get("name", "")
@@ -182,9 +179,6 @@ class DbtAdminAPIClient:
             run.pop("last_checked_at", None)
             run.pop("last_heartbeat_at", None)
             run.pop("trigger", None)
-            run.pop("run_steps", None)
-            run.pop("deprecation", None)
-            run.pop("environment", None)
 
         return data
 
@@ -199,7 +193,6 @@ class DbtAdminAPIClient:
         )
         data = result.get("data", {})
 
-        # we remove the truncated debug logs and logs (conditionally), they are not very relevant
         for step in data.get("run_steps", []):
             if not include_logs:
                 step.pop("logs", None)
@@ -228,7 +221,6 @@ class DbtAdminAPIClient:
         )
         data = result.get("data", [])
 
-        # we remove the compiled and run artifacts, they are not very relevant and there are thousands of them, filling the context
         filtered_data = [
             artifact
             for artifact in data
