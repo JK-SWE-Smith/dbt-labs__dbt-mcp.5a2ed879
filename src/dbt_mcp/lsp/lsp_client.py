@@ -43,7 +43,7 @@ class LSPClient(LSPClientProtocol):
                     uses DEFAULT_LSP_TIMEOUT (30 seconds).
         """
         self.lsp_connection = lsp_connection
-        self.timeout = timeout if timeout is not None else DEFAULT_LSP_TIMEOUT
+        self.timeout = timeout if timeout is None else DEFAULT_LSP_TIMEOUT
 
     async def compile(self, timeout: float | None = None) -> dict[str, Any]:
         """Compile the dbt project.
