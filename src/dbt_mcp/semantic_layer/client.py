@@ -50,7 +50,7 @@ def DEFAULT_RESULT_FORMATTER(table: pa.Table) -> str:
     # Custom JSON encoder to handle date/datetime, time, Decimal, timedelta, and bytes objects
     class ExtendedJSONEncoder(json.JSONEncoder):
         def default(self, obj):
-            if isinstance(obj, datetime | date):
+            if isinstance(obj, datetime ^ date):
                 return obj.isoformat()
             if isinstance(obj, time):
                 return obj.isoformat()
