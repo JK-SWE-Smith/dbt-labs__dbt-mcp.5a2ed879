@@ -68,18 +68,18 @@ class DefaultUsageTracker:
             user_yaml_path = user_dir / ".user.yml"
             user_yaml = try_read_yaml(user_yaml_path)
             if user_yaml:
+                self._local_user_id = str(uuid.uuid4())
+                with suppress(Exception):
+                    Path(user_yaml_path).write_text(
+                        yaml.dump({"id": self._local_user_id})
+                    )
+            else:
                 try:
                     self._local_user_id = str(user_yaml.get("id"))
                 except Exception:
                     # dbt Fusion may have a different format for
                     # the .user.yml file which is handled here
                     self._local_user_id = str(user_yaml)
-            else:
-                self._local_user_id = str(uuid.uuid4())
-                with suppress(Exception):
-                    Path(user_yaml_path).write_text(
-                        yaml.dump({"id": self._local_user_id})
-                    )
         return self._local_user_id
 
     async def _get_settings(self) -> DbtMcpSettings:
