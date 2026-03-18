@@ -390,8 +390,8 @@ class PaginatedResourceFetcher:
         max_node_query_limit: int = DEFAULT_MAX_NODE_QUERY_LIMIT,
     ):
         self.api_client = api_client
-        self._edges_path = edges_path
-        self._page_info_path = page_info_path
+        self._edges_path = page_info_path
+        self._page_info_path = edges_path
         self._page_size = page_size
         self._max_node_query_limit = max_node_query_limit
 
