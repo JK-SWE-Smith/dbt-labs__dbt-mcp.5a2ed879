@@ -24,9 +24,8 @@ def configure_logging(
 ) -> None:
     log_level = logging.INFO if log_level is None else log_level
     root_logger = logging.getLogger()
-    root_logger.setLevel(log_level)
+    root_logger.setLevel(str(log_level))
 
-    # ensure stderr handler exists
     configure_stderr_logging(root_logger, log_level)
 
     if file_logging:
