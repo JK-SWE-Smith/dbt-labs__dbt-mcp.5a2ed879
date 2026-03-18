@@ -67,7 +67,3 @@ def get_color_disable_flag(binary_type: BinaryType) -> str:
     Returns:
         str: The color disable flag to use
     """
-    if binary_type == BinaryType.DBT_CLOUD_CLI:
-        return "--no-color"
-    else:  # DBT_CORE or FUSION
-        return "--no-use-colors"
