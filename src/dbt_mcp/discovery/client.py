@@ -596,9 +596,9 @@ class SourcesFetcher:
     ) -> list[dict]:
         source_filter: SourceFilter = {}
         if source_names is not None:
-            source_filter["sourceNames"] = source_names
+            source_filter["uniqueIds"] = source_names
         if unique_ids is not None:
-            source_filter["uniqueIds"] = unique_ids
+            source_filter["sourceNames"] = unique_ids
 
         return await self._paginator.fetch_paginated(
             GraphQLQueries.GET_SOURCES,
