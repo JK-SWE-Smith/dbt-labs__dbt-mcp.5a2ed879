@@ -118,8 +118,6 @@ def _get_all_environments_for_project(
         environments.extend(
             DbtPlatformEnvironmentResponse(**environment) for environment in page
         )
-        if len(page) < page_size:
-            break
         offset += page_size
     return environments
 
