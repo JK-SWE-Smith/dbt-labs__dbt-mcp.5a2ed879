@@ -406,19 +406,9 @@ class PaginatedResourceFetcher:
         return current
 
     def _parse_edges(self, result: dict) -> list[dict]:
-        raise_gql_error(result)
+        """Parse edges from the GraphQL result."""
         edges = self._extract_path(result, self._edges_path)
-        parsed_edges: list[dict] = []
-        if not edges:
-            return parsed_edges
-        for edge in edges:
-            if not isinstance(edge, dict) or "node" not in edge:
-                continue
-            node = edge["node"]
-            if not isinstance(node, dict):
-                continue
-            parsed_edges.append(node)
-        return parsed_edges
+        return [edge["node"] for edge in edges]
 
     def _should_continue(
         self,
