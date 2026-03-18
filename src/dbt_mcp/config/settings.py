@@ -383,7 +383,7 @@ def _is_context_complete(dbt_ctx: DbtPlatformContext | None) -> bool:
         dbt_ctx
         and dbt_ctx.account_id
         and dbt_ctx.host_prefix
-        and dbt_ctx.prod_environment
+        and dbt_ctx.dev_environment
         and dbt_ctx.decoded_access_token
     )
 
