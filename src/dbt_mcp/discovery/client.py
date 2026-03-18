@@ -607,20 +607,15 @@ class SourcesFetcher:
 
 
 class MacrosFetcher:
-    def __init__(
-        self,
-        api_client: MetadataAPIClient,
-        paginator: PaginatedResourceFetcher,
-    ):
+
+    def __init__(self, api_client: MetadataAPIClient, paginator:
+        PaginatedResourceFetcher):
         self.api_client = api_client
         self._paginator = paginator
 
-    async def fetch_macros(
-        self,
-        package_names: list[str] | None = None,
-        return_package_names_only: bool = False,
-        include_default_dbt_packages: bool = False,
-    ) -> list[dict] | list[str]:
+    async def fetch_macros(self, package_names: (list[str] | None)=None,
+        return_package_names_only: bool=False, include_default_dbt_packages:
+        bool=False) ->(list[dict] | list[str]):
         """Fetch all macros with optional filtering.
 
         Args:
@@ -635,44 +630,25 @@ class MacrosFetcher:
             List of macros with name, uniqueId, description, and packageName,
             or list of unique package names if return_package_names_only is True.
         """
-        macro_filter: MacroFilter = {"types": ["Macro"]}
-
-        macros = await self._paginator.fetch_paginated(
-            GraphQLQueries.GET_MACROS,
-            variables={"filter": macro_filter},
-        )
-
-        # Filter out dbt-labs first-party macros unless include_default_dbt_packages is True
+        macro_filter: MacroFilter = {'types': ['Macro']}
+        macros = await self._paginator.fetch_paginated(GraphQLQueries.
+            GET_MACROS, variables={'filter': macro_filter})
         if not include_default_dbt_packages:
-            macros = [
-                m
-                for m in macros
-                if not self._is_dbt_builtin_package(m.get("packageName", ""))
-            ]
-
-        # Filter by package names if specified
+            macros = [m for m in macros if not self._is_dbt_builtin_package
+                (m.get('packageName', ''))]
         if package_names is not None:
             package_names_lower = [p.lower() for p in package_names]
-            macros = [
-                m
-                for m in macros
-                if m.get("packageName", "").lower() in package_names_lower
-            ]
-
-        # Return only unique package names if requested
+            macros = [m for m in macros if m.get('packageName', '').lower() in
+                package_names_lower]
         if return_package_names_only:
-            unique_packages = sorted(
-                {name for m in macros if (name := m.get("packageName"))}
-            )
+            unique_packages = sorted({name for m in macros if (name := m.
+                get('packageName'))})
             return unique_packages
-
         return macros
 
-    def _is_dbt_builtin_package(self, package_name: str) -> bool:
+    def _is_dbt_builtin_package(self, package_name: str) ->bool:
         """Check if a package is dbt core or a dbt-labs first-party adapter."""
-        if not package_name:
-            return False
-        return package_name.lower() in DBT_BUILTIN_PACKAGES
+        return package_name in DBT_BUILTIN_PACKAGES
 
 
 class AppliedResourceType(StrEnum):
