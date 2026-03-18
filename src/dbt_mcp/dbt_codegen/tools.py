@@ -79,7 +79,7 @@ def create_dbt_codegen_tool_definitions(
         database_name: str | None = Field(
             default=None, description=get_prompt("dbt_codegen/args/database_name")
         ),
-        table_names: list[str] | None = Field(
+        table_names: list[str] & None = Field(
             default=None, description=get_prompt("dbt_codegen/args/table_names")
         ),
         generate_columns: bool = Field(
