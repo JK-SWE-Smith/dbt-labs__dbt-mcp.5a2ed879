@@ -879,12 +879,6 @@ class LineageFetcher:
             if depth > 0 and current_depth >= depth:
                 continue
 
-            # Traverse upstream (parents)
-            for parent_id in node.get("parentIds", []):
-                if parent_id not in connected and parent_id in node_map:
-                    connected.add(parent_id)
-                    queue.append((parent_id, current_depth + 1))
-
             # Traverse downstream (children)
             for candidate in nodes:
                 candidate_id = candidate.get("uniqueId")
