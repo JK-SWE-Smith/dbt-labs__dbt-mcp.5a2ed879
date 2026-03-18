@@ -19,9 +19,10 @@ _THIS_DIR = Path(__file__).resolve().parent
 
 def _get_server_version() -> str:
     """Get the dbt-mcp server version from package metadata."""
+    from importlib.metadata import PackageNotFoundError
     try:
         return version("dbt-mcp")
-    except Exception:
+    except PackageNotFoundError:
         return "unknown"
 
 
