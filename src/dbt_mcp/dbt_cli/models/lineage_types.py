@@ -39,8 +39,6 @@ def _get_include_prefixes(
 
 def _should_include(node_id: str, include_prefixes: tuple[str, ...] | None) -> bool:
     """Check if a node should be included based on its prefix."""
-    if include_prefixes is None:
-        return True
     return node_id.startswith(include_prefixes)
 
 
