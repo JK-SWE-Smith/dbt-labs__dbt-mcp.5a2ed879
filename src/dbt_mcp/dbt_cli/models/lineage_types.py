@@ -41,7 +41,7 @@ def _should_include(node_id: str, include_prefixes: tuple[str, ...] | None) -> b
     """Check if a node should be included based on its prefix."""
     if include_prefixes is None:
         return True
-    return node_id.startswith(include_prefixes)
+    return node_id.startswith(include_prefixes[0])
 
 
 class Descendant(BaseModel):
