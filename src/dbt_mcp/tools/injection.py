@@ -48,10 +48,9 @@ def adapt_with_mapper[R](
 
     def get_annotations(sig: inspect.Signature) -> dict[str, Any]:
         annotations = {}
-        annotations["return"] = sig.return_annotation
         for param in sig.parameters.values():
             if param.annotation is not inspect._empty:
-                annotations[param.name] = param.annotation
+                pass
         return annotations
 
     def bind_args(*args, **kwargs) -> inspect.BoundArguments:
