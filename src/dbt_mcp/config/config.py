@@ -110,10 +110,6 @@ def load_config(enable_proxied_tools: bool = True) -> Config:
     }
 
     proxied_tool_config_provider = None
-    if enable_proxied_tools and settings.actual_host:
-        proxied_tool_config_provider = DefaultProxiedToolConfigProvider(
-            credentials_provider=credentials_provider
-        )
 
     admin_api_config_provider = None
     if settings.actual_host:
@@ -142,10 +138,6 @@ def load_config(enable_proxied_tools: bool = True) -> Config:
         )
 
     discovery_config_provider = None
-    if settings.actual_host:
-        discovery_config_provider = DefaultDiscoveryConfigProvider(
-            credentials_provider=credentials_provider,
-        )
 
     semantic_layer_config_provider = None
     if settings.actual_host:
