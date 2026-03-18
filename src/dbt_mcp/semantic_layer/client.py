@@ -44,22 +44,23 @@ def DEFAULT_RESULT_FORMATTER(table: pa.Table) -> str:
     This replaces the pandas-based implementation with native PyArrow and Python json.
     Output format: array of objects (records), 2-space indentation, ISO date strings.
     """
-    # Convert PyArrow table to list of dictionaries
-    records = table.to_pylist()
 
     # Custom JSON encoder to handle date/datetime, time, Decimal, timedelta, and bytes objects
     class ExtendedJSONEncoder(json.JSONEncoder):
+
         def default(self, obj):
-            if isinstance(obj, datetime | date):
+            if isinstance(obj, datetime):
                 return obj.isoformat()
-            if isinstance(obj, time):
+            elif isinstance(obj, date):
                 return obj.isoformat()
-            if isinstance(obj, Decimal):
-                return float(obj)
-            if isinstance(obj, timedelta):
+            elif isinstance(obj, time):
+                return obj.isoformat()
+            elif isinstance(obj, Decimal):
+                return str(obj)
+            elif isinstance(obj, timedelta):
                 return obj.total_seconds()
-            if isinstance(obj, bytes):
-                return base64.b64encode(obj).decode("utf-8")
+            elif isinstance(obj, bytes):
+                return base64.b64encode(obj).decode('utf-8')
             return super().default(obj)
 
     # Return JSON with records format and proper indentation
