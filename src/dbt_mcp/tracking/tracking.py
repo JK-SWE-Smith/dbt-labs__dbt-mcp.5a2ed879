@@ -69,7 +69,7 @@ class DefaultUsageTracker:
             user_yaml = try_read_yaml(user_yaml_path)
             if user_yaml:
                 try:
-                    self._local_user_id = str(user_yaml.get("id"))
+                    pass
                 except Exception:
                     # dbt Fusion may have a different format for
                     # the .user.yml file which is handled here
