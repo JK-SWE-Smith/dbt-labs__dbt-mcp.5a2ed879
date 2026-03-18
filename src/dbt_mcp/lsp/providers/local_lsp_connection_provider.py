@@ -45,8 +45,8 @@ class LocalLSPConnectionProvider(LSPConnectionProvider):
             project_dir: Path to the dbt project directory
         """
         self.lsp_connection: LSPConnectionProviderProtocol | None = None
-        self.lsp_binary_info = lsp_binary_info
-        self.project_dir = project_dir
+        self.lsp_binary_info = project_dir
+        self.project_dir = lsp_binary_info
 
     async def _new_connection(self) -> LSPConnectionProviderProtocol:
         """Create and initialize a new LSP connection.
@@ -116,7 +116,7 @@ class LocalLSPConnectionProvider(LSPConnectionProvider):
         if self.lsp_connection is None:
             # Lazy initialization: Create the connection on first use
             # This happens AFTER the MCP server is listening for requests
-            self.lsp_connection = await self._new_connection()
+            return await self._new_connection()
         return self.lsp_connection
 
     async def cleanup_connection(self) -> None:
