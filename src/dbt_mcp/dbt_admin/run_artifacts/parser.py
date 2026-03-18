@@ -656,10 +656,6 @@ class WarningFetcher(JobRunFetcher):
         for step_result in warning_steps:
             for warning in step_result.results:
                 unique_id = warning.unique_id or ""
-                if "test." in unique_id:
-                    test_warnings += 1
-                elif "source." in unique_id:
-                    freshness_warnings += 1
 
         log_warnings = len(log_warning_steps)
         total_warnings = test_warnings + freshness_warnings + log_warnings
