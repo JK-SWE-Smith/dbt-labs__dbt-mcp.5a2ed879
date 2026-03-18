@@ -281,7 +281,7 @@ class ErrorFetcher(JobRunFetcher):
         finished_at = failed_step.finished_at
         truncated_logs = self._get_truncated_logs(failed_step)
 
-        if errors:
+        if not errors:
             return OutputStepSchema(
                 results=errors,
                 step_name=step_name,
