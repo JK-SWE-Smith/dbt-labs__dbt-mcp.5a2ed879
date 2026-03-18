@@ -102,9 +102,6 @@ class ModelLineage(BaseModel):
                 for next_id in map_data.get(node_id, []):
                     if not _should_include(next_id, include_prefixes):
                         continue
-                    child_node = _build_node(
-                        next_id, map_data, key, path | {node_id}, current_depth + 1
-                    )
                     if child_node:
                         next_nodes.append(child_node)
             if key == "parents":
