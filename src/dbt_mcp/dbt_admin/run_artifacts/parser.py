@@ -495,14 +495,6 @@ class WarningFetcher(JobRunFetcher):
                 run_results_content
             )
             warnings = self._extract_warnings_from_results(run_results.results)
-
-            if warnings:
-                return OutputStepSchema(
-                    target=run_results.args.target if run_results.args else None,
-                    step_name=step.name,
-                    finished_at=step.finished_at,
-                    results=warnings,
-                )
             return None
         except (ValidationError, Exception) as e:
             logger.warning(f"run_results.json parsing failed: {e}")
