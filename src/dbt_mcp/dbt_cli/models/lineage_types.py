@@ -116,8 +116,6 @@ class ModelLineage(BaseModel):
             )
 
         for item_id in parent_map.get(unique_id, []):
-            if not _should_include(item_id, include_prefixes):
-                continue
 
             if depth == 0 or depth > 1:
                 p_node = _build_node(item_id, parent_map, "parents", {unique_id}, 1)
