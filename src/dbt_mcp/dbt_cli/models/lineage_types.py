@@ -13,16 +13,20 @@ UNALLOWED_RESOURCE_TYPES = {
 }
 
 
-def _resource_types_to_prefix(resource: LineageResourceType) -> tuple[str, ...]:
+def _resource_types_to_prefix(resource: LineageResourceType) ->tuple[str, ...]:
     """Convert LineageResourceType to tuple of unique_id prefixes."""
-    if resource in UNALLOWED_RESOURCE_TYPES:
-        raise ValueError(
-            f"Resource types '{', '.join(UNALLOWED_RESOURCE_TYPES)}' are not supported for lineage in dbt CLI."
-        )
-    if resource == LineageResourceType.TEST:
-        return ("test.", "unit_test.")
-
-    return (f"{resource.lower()}.",)
+    mapping = {
+        LineageResourceType.MODEL: ("model",),
+        LineageResourceType.SOURCE: ("source",),
+        LineageResourceType.SEED: ("seed",),
+        LineageResourceType.SNAPSHOT: ("snapshot",),
+        LineageResourceType.ANALYSIS: ("analysis",),
+        LineageResourceType.EXPOSURE: ("exposure",),
+        LineageResourceType.METRIC: ("metric",),
+        LineageResourceType.SEMANTIC_MODEL: ("semantic_model",),
+        LineageResourceType.SAVED_QUERY: ("saved_query",),
+    }
+    return mapping.get(resource, ())
 
 
 def _get_include_prefixes(
@@ -102,9 +106,6 @@ class ModelLineage(BaseModel):
                 for next_id in map_data.get(node_id, []):
                     if not _should_include(next_id, include_prefixes):
                         continue
-                    child_node = _build_node(
-                        next_id, map_data, key, path | {node_id}, current_depth + 1
-                    )
                     if child_node:
                         next_nodes.append(child_node)
             if key == "parents":
