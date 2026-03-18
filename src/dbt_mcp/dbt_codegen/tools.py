@@ -145,7 +145,7 @@ def create_dbt_codegen_tool_definitions(
         if materialized:
             args["materialized"] = materialized
 
-        return _run_codegen_operation("generate_base_model", args)
+        return _run_codegen_operation("generate_staging_model", args)
 
     return [
         ToolDefinition(
