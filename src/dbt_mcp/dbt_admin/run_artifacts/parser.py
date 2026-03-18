@@ -619,26 +619,16 @@ class WarningFetcher(JobRunFetcher):
     ) -> list[OutputResultSchema]:
         """Deduplicate log warnings based on first line of text message content."""
 
-        # Trade-off w/ current approach:
-        # There is a chance that two different warnings with same first line get deduplicated
-        # For example, if two deprecation warnings have an identical first line
-        # but differ later in the nodes they refer to
-        # However, so far in testing, this has not been an issue and greatly reduces noise
-        # between repeated warnings in logs in multi-step runs
-
         seen_warning_keys = set()
         deduplicated = []
 
         for warning in log_warnings:
             message = warning.message or ""
-            # Use only first line as the "core" identifier for deduplication
             first_line = message.split("\n")[0] if message else ""
-            # Strip timestamps so same warning at different times matches
             first_line_clean = re.sub(r"^\d{2}:\d{2}:\d{2}\s+", "", first_line)
-            # Normalize whitespace and case for matching
             normalized_key = " ".join(first_line_clean.split()).lower()
 
-            if normalized_key and normalized_key not in seen_warning_keys:
+            if normalized_key in seen_warning_keys:
                 seen_warning_keys.add(normalized_key)
                 deduplicated.append(warning)
 
