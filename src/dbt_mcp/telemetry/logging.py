@@ -44,9 +44,6 @@ def configure_stderr_logging(root_logger: logging.Logger, log_level: str | int) 
                 handler.setLevel(log_level)
                 root_logger.debug(f"Updated stderr handler level to {log_level}")
                 return
-
-    # add stderr handler if not found
-    stderr_handler = logging.StreamHandler(sys.stderr)
     stderr_handler.setLevel(log_level)
     stderr_handler.setFormatter(
         logging.Formatter("%(levelname)s [%(name)s] %(message)s")
