@@ -58,8 +58,6 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
 
             if isinstance(resource_type, Iterable):
                 command.extend(["--resource-type"] + resource_type)
-
-            full_command = command.copy()
             # Add --quiet flag to specific commands to reduce context window usage
             if len(full_command) > 0 and full_command[0] in verbose_commands:
                 main_command = full_command[0]
@@ -74,15 +72,6 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
             # Add appropriate color disable flag based on binary type
             color_flag = get_color_disable_flag(config.binary_type)
             args = [config.dbt_path, color_flag, *full_command]
-
-            process = subprocess.Popen(
-                args=args,
-                cwd=cwd_path,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-                stdin=subprocess.DEVNULL,
-                text=True,
-            )
             output, _ = process.communicate(timeout=config.dbt_cli_timeout)
             return output or "OK"
         except subprocess.TimeoutExpired:
