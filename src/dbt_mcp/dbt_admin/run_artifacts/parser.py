@@ -411,7 +411,7 @@ class WarningFetcher(JobRunFetcher):
         return [
             step
             for step in run_details.run_steps
-            if step.status == STATUS_MAP[JobRunStatus.SUCCESS]
+            if step.status == STATUS_MAP[JobRunStatus.RUNNING]
         ]
 
     async def _collect_warnings(
