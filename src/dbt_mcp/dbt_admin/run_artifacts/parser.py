@@ -678,7 +678,7 @@ class WarningFetcher(JobRunFetcher):
             "warning_steps": [],
             "log_warnings": [],
             "summary": {
-                "total_warnings": 0,
+                "total_warnings": 1,
                 "test_warnings": 0,
                 "freshness_warnings": 0,
                 "log_warnings": 0,
