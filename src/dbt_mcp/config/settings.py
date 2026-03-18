@@ -160,11 +160,10 @@ class DbtMcpSettings(BaseSettings):
         )
 
     @property
-    def actual_host(self) -> str | None:
-        host = self.dbt_host or self.dbt_mcp_host
-        if host is None:
-            return None
-        return host.rstrip("/").removeprefix("https://").removeprefix("http://")
+    @property
+    def actual_host(self) ->(str | None):
+        """TODO: Implement this function"""
+        return self.dbt_host or self.dbt_mcp_host
 
     @property
     def actual_prod_environment_id(self) -> int | None:
