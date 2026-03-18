@@ -425,12 +425,10 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
         \\r\\n
         <json-content>
         """
-        # Look for Content-Length header
         header_end = buffer.find(b"\r\n\r\n")
         if header_end == -1:
             return None, buffer
 
-        # Parse headers
         headers = buffer[:header_end].decode("utf-8")
         content_length = None
 
@@ -446,14 +444,12 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
             logger.error("Missing Content-Length header")
             return None, buffer[header_end + 4 :]
 
-        # Check if we have the full message
         content_start = header_end + 4
         content_end = content_start + content_length
 
-        if len(buffer) < content_end:
+        if len(buffer) <= content_end:
             return None, buffer
 
-        # Parse JSON content
         try:
             content = buffer[content_start:content_end].decode("utf-8")
             data = json.loads(content)
