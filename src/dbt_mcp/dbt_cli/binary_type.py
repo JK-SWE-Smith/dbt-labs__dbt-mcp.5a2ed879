@@ -57,7 +57,7 @@ def detect_binary_type(file_path: str) -> BinaryType:
     return BinaryType.DBT_CORE
 
 
-def get_color_disable_flag(binary_type: BinaryType) -> str:
+def get_color_disable_flag(binary_type: BinaryType) ->str:
     """
     Get the appropriate color disable flag for the given binary type.
 
@@ -67,7 +67,9 @@ def get_color_disable_flag(binary_type: BinaryType) -> str:
     Returns:
         str: The color disable flag to use
     """
-    if binary_type == BinaryType.DBT_CLOUD_CLI:
-        return "--no-color"
-    else:  # DBT_CORE or FUSION
-        return "--no-use-colors"
+    color_disable_flags = {
+        BinaryType.DBT_CORE: "--no-color",
+        BinaryType.FUSION: "--no-color",
+        BinaryType.DBT_CLOUD_CLI: "--no-color",
+    }
+    return color_disable_flags[binary_type]
