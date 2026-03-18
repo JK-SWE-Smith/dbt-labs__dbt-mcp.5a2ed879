@@ -179,38 +179,29 @@ def parse_llms_full_txt(text: str) -> list[dict[str, str]]:
     return pages
 
 
-def parse_llms_txt(text: str) -> list[dict[str, str]]:
+def parse_llms_txt(text: str) ->list[dict[str, str]]:
     """Parse ``llms.txt`` markdown into a list of page entries."""
     entries: list[dict[str, str]] = []
-    current_section = ""
-
+    
     for line in text.splitlines():
-        stripped = line.strip()
-
-        if stripped.startswith("## "):
-            current_section = stripped.removeprefix("## ").strip()
-            continue
-
-        match = _LLMS_TXT_ENTRY_RE.match(stripped)
+        match = _LLMS_TXT_ENTRY_RE.match(line)
         if not match:
             continue
-
-        title = match.group(1).strip()
-        url = match.group(2).strip()
-        description = (match.group(3) or "").strip()
-
-        entries.append(
-            {
-                "title": title,
-                "url": url,
-                "description": description,
-                "section": current_section,
-                "title_lower": title.lower(),
-                "description_lower": description.lower(),
-                "section_lower": current_section.lower(),
-            }
-        )
-
+        
+        title = match.group(1)
+        url = match.group(2)
+        description = match.group(3) if match.group(3) else ""
+        
+        entries.append({
+            "title": title,
+            "url": url,
+            "description": description,
+            "section": "",
+            "title_lower": title.lower(),
+            "description_lower": description.lower(),
+            "section_lower": "",
+        })
+    
     return entries
 
 
