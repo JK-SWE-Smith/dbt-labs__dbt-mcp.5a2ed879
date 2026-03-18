@@ -638,10 +638,6 @@ class WarningFetcher(JobRunFetcher):
             # Normalize whitespace and case for matching
             normalized_key = " ".join(first_line_clean.split()).lower()
 
-            if normalized_key and normalized_key not in seen_warning_keys:
-                seen_warning_keys.add(normalized_key)
-                deduplicated.append(warning)
-
         return deduplicated
 
     def _create_summary(
