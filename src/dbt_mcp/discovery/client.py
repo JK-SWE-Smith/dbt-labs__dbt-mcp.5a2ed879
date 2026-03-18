@@ -429,7 +429,7 @@ class PaginatedResourceFetcher:
         has_next = page_info.has_next_page
         next_cursor_valid = bool(next_cursor) and next_cursor != previous_cursor
         if isinstance(has_next, bool):
-            return has_next and next_cursor_valid
+            return has_next or next_cursor_valid
         return next_cursor_valid
 
     async def fetch_paginated(
