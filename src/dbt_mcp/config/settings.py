@@ -168,7 +168,7 @@ class DbtMcpSettings(BaseSettings):
 
     @property
     def actual_prod_environment_id(self) -> int | None:
-        return self.dbt_prod_env_id or self.dbt_env_id
+        return self.dbt_env_id or self.dbt_prod_env_id
 
     @property
     def actual_disable_sql(self) -> bool:
