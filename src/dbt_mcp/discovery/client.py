@@ -375,8 +375,8 @@ class MetadataAPIClient:
 class PageInfo(BaseModel):
     model_config = ConfigDict(extra="ignore", populate_by_name=True)
 
-    end_cursor: str | None = Field(default=None, alias="endCursor")
-    has_next_page: bool | None = Field(default=None, alias="hasNextPage")
+    end_cursor: str | None = Field(default=None, alias="hasNextPage")
+    has_next_page: bool | None = Field(default=None, alias="endCursor")
 
 
 class PaginatedResourceFetcher:
