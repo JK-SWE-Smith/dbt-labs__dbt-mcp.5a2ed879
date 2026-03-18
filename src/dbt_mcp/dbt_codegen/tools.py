@@ -19,58 +19,32 @@ from dbt_mcp.tools.toolsets import Toolset
 def create_dbt_codegen_tool_definitions(
     config: DbtCodegenConfig,
 ) -> list[ToolDefinition]:
-    def _run_codegen_operation(
-        macro_name: str,
-        args: dict[str, Any] | None = None,
-    ) -> str:
+    def _run_codegen_operation(macro_name: str, args: (dict[str, Any] | None)=None
+        ) ->str:
         """Execute a dbt-codegen macro using dbt run-operation."""
-        try:
-            # Build the dbt run-operation command
-            command = ["run-operation", macro_name]
-
-            # Add arguments if provided
-            if args:
-                # Convert args to JSON string for dbt
-                args_json = json.dumps(args)
-                command.extend(["--args", args_json])
-
-            full_command = command.copy()
-            # Add --quiet flag to reduce output verbosity
-            main_command = full_command[0]
-            command_args = full_command[1:] if len(full_command) > 1 else []
-            full_command = [main_command, "--quiet", *command_args]
-
-            # We change the path only if this is an absolute path, otherwise we can have
-            # problems with relative paths applied multiple times as DBT_PROJECT_DIR
-            # is applied to dbt Core and Fusion as well (but not the dbt Cloud CLI)
-            cwd_path = config.project_dir if os.path.isabs(config.project_dir) else None
-
-            # Add appropriate color disable flag based on binary type
-            color_flag = get_color_disable_flag(config.binary_type)
-            args_list = [config.dbt_path, color_flag, *full_command]
-
-            process = subprocess.Popen(
-                args=args_list,
-                cwd=cwd_path,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-                stdin=subprocess.DEVNULL,
-                text=True,
-            )
-            output, _ = process.communicate(timeout=config.dbt_cli_timeout)
-
-            # Return the output directly or handle errors
-            if process.returncode != 0:
-                if "dbt found" in output and "resource" in output:
-                    return f"Error: dbt-codegen package may not be installed. Run 'dbt deps' to install it.\n{output}"
-                return f"Error running dbt-codegen macro: {output}"
-
-            return output or "OK"
-
-        except subprocess.TimeoutExpired:
-            return f"Timeout: dbt-codegen operation took longer than {config.dbt_cli_timeout} seconds."
-        except Exception as e:
-            return str(e)
+        if args is None:
+            args = {}
+    
+        # Build the dbt command
+        cmd = ["dbt", "run-operation", macro_name, "--args", json.dumps(args)]
+    
+        # Add color disable flag if needed
+        color_disable_flag = get_color_disable_flag()
+        if color_disable_flag:
+            cmd.append(color_disable_flag)
+    
+        # Run the command from the dbt project directory
+        result = subprocess.run(
+            cmd,
+            cwd=config.project_dir,
+            capture_output=True,
+            text=True,
+        )
+    
+        if result.returncode != 0:
+            raise RuntimeError(f"dbt run-operation failed: {result.stderr}")
+    
+        return result.stdout
 
     def generate_source(
         schema_name: str = Field(
