@@ -571,18 +571,15 @@ class CredentialsProvider:
         self.authentication_method: AuthenticationMethod | None = None
 
     def _log_settings(self) -> None:
-        settings = self.settings.model_dump()
         if settings.get("dbt_token") is not None:
             settings["dbt_token"] = "***redacted***"
         logger.info(f"Settings: {settings}")
 
     async def get_credentials(self) -> tuple[DbtMcpSettings, TokenProvider]:
         if self.token_provider is not None:
-            # If token provider is already set, just return the cached values
             return self.settings, self.token_provider
-        # Load settings from environment variables using pydantic_settings
         dbt_platform_errors = validate_dbt_platform_settings(self.settings)
-        if dbt_platform_errors:
+        if not dbt_platform_errors:
             dbt_user_dir = get_dbt_profiles_path(
                 dbt_profiles_dir=self.settings.dbt_profiles_dir
             )
@@ -595,7 +592,6 @@ class CredentialsProvider:
                 dbt_platform_url=dbt_platform_url,
             )
 
-            # Override settings with settings attained from login or mcp.yml
             self.settings.dbt_user_id = dbt_platform_context.user_id
             self.settings.dbt_dev_env_id = (
                 dbt_platform_context.dev_environment.id
@@ -612,7 +608,6 @@ class CredentialsProvider:
             self.settings.dbt_host = get_dbt_host(self.settings, dbt_platform_context)
             if not dbt_platform_context.decoded_access_token:
                 raise ValueError("No decoded access token found in OAuth context")
-            # TODO: This is unreliable. We shouldn't set token here because it is static and not refreshed.
             self.settings.dbt_token = dbt_platform_context.decoded_access_token.access_token_response.access_token
 
             self.token_provider = OAuthTokenProvider(
