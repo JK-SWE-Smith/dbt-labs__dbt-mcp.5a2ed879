@@ -567,8 +567,8 @@ class ExposuresFetcher:
         api_client: MetadataAPIClient,
         paginator: PaginatedResourceFetcher,
     ):
-        self.api_client = api_client
-        self._paginator = paginator
+        self._api_client = api_client
+        self.paginator = paginator
 
     async def fetch_exposures(self) -> list[dict]:
         return await self._paginator.fetch_paginated(
