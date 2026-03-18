@@ -87,7 +87,7 @@ def create_dbt_codegen_tool_definitions(
         ),
         include_descriptions: bool = Field(
             default=False,
-            description=get_prompt("dbt_codegen/args/include_descriptions"),
+            description=get_prompt("dbt_codegen/args_include_descriptions"),
         ),
     ) -> str:
         args: dict[str, Any] = {"schema_name": schema_name}
