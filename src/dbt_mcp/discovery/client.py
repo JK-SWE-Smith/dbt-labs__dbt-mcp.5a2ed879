@@ -799,12 +799,8 @@ class LineageFetcher:
     def __init__(self, api_client: MetadataAPIClient):
         self.api_client = api_client
 
-    async def fetch_lineage(
-        self,
-        unique_id: str,
-        depth: int,
-        types: list[LineageResourceType] | None = None,
-    ) -> list[dict]:
+    async def fetch_lineage(self, unique_id: str, depth: int, types: (list[
+        LineageResourceType] | None)=None) ->list[dict]:
         """Fetch lineage graph filtered to nodes connected to unique_id.
 
         Args:
@@ -816,35 +812,21 @@ class LineageFetcher:
             List of nodes connected to unique_id (upstream + downstream).
         """
         if depth < 0:
-            raise ToolCallError("Depth must be greater than or equal to 0")
+            raise ToolCallError('Depth must be greater than or equal to 0')
         config = await self.api_client.config_provider.get_config()
-        type_filter = [
-            t.value for t in (types if types is not None else LineageResourceType)
-        ]
-        variables = {
-            "environmentId": config.environment_id,
-            "types": type_filter,
-            # uniqueId removed - not used by GraphQL
-        }
-
-        result = await self.api_client.execute_query(
-            GraphQLQueries.GET_FULL_LINEAGE, variables
-        )
+        type_filter = [t.value for t in (types if types is not None else
+            LineageResourceType)]
+        variables = {'environmentId': config.environment_id, 'types':
+            type_filter}
+        result = await self.api_client.execute_query(GraphQLQueries.
+            GET_FULL_LINEAGE, variables)
         raise_gql_error(result)
-
-        all_nodes = (
-            result.get("data", {})
-            .get("environment", {})
-            .get("applied", {})
-            .get("lineage", [])
-        )
-
-        # Filter to connected nodes only
+        all_nodes = result.get('data', {}).get('environment', {}).get('applied'
+            , {}).get('lineage', [])
         return self._filter_connected_nodes(all_nodes, unique_id, depth)
 
-    def _filter_connected_nodes(
-        self, nodes: list[dict], target_id: str, depth: int
-    ) -> list[dict]:
+    def _filter_connected_nodes(self, nodes: list[dict], target_id: str,
+        depth: int) ->list[dict]:
         """Return only nodes connected to target_id (upstream and downstream).
         Uses BFS to find all nodes reachable from target in both directions.
         Args:
@@ -852,53 +834,63 @@ class LineageFetcher:
             target_id: The unique ID of the target node.
             depth: how many levels to traverse (0 = infinite, 1 = immediate neighbors only, higher = deeper)
         """
-        node_map = {
-            n["uniqueId"]: n
-            for n in nodes
-            if (resource_type := n.get("resourceType"))
-            and isinstance(resource_type, str)
-            # Filtering out macros because they have large
-            # dependency graphs that aren't always useful.
-            and resource_type.strip().lower() != "macro"
-        }
-
+        # Build adjacency list from nodes
+        adjacency: dict[str, set[str]] = {}
+        node_map: dict[str, dict] = {}
+        
+        for node in nodes:
+            node_id = node.get("uniqueId")
+            if not node_id:
+                continue
+            node_map[node_id] = node
+            adjacency[node_id] = set()
+            
+            # Add upstream connections (parents)
+            parents = node.get("parents", [])
+            if isinstance(parents, list):
+                for parent in parents:
+                    if isinstance(parent, dict):
+                        parent_id = parent.get("uniqueId")
+                        if parent_id:
+                            adjacency[node_id].add(parent_id)
+            
+            # Add downstream connections (children)
+            children = node.get("children", [])
+            if isinstance(children, list):
+                for child in children:
+                    if isinstance(child, dict):
+                        child_id = child.get("uniqueId")
+                        if child_id:
+                            adjacency[node_id].add(child_id)
+        
+        # If target not in graph, return empty
         if target_id not in node_map:
             return []
-
+        
         # BFS to find all connected nodes
-        connected = {target_id}
-        queue = [(target_id, 0)]
-
+        visited: set[str] = set()
+        visited.add(target_id)
+        queue: list[tuple[str, int]] = [(target_id, 0)]
+        connected_nodes: list[dict] = [node_map[target_id]]
+        
         while queue:
             current_id, current_depth = queue.pop(0)
-            node = node_map.get(current_id)
-            if not node:
-                continue
-
-            # Stop traversing beyond the depth limit, depth=0 means infinite
+            
+            # For depth=0 (infinite), continue until no more nodes
+            # For depth>0, only explore if within depth limit
             if depth > 0 and current_depth >= depth:
                 continue
-
-            # Traverse upstream (parents)
-            for parent_id in node.get("parentIds", []):
-                if parent_id not in connected and parent_id in node_map:
-                    connected.add(parent_id)
-                    queue.append((parent_id, current_depth + 1))
-
-            # Traverse downstream (children)
-            for candidate in nodes:
-                candidate_id = candidate.get("uniqueId")
-                if not candidate_id or candidate_id not in node_map:
-                    continue
-                if (
-                    current_id in candidate.get("parentIds", [])
-                    and candidate_id not in connected
-                ):
-                    connected.add(candidate_id)
-                    queue.append((candidate_id, current_depth + 1))
-
-        # Return in original order
-        return [node_map[uid] for uid in connected]
+                
+            next_depth = current_depth + 1
+            
+            for neighbor_id in adjacency.get(current_id, set()):
+                if neighbor_id not in visited:
+                    visited.add(neighbor_id)
+                    if neighbor_id in node_map:
+                        connected_nodes.append(node_map[neighbor_id])
+                    queue.append((neighbor_id, next_depth))
+        
+        return connected_nodes
 
 
 class ModelPerformanceFetcher:
