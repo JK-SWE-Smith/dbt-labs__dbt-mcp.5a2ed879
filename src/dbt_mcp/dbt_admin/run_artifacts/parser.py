@@ -299,30 +299,23 @@ class ErrorFetcher(JobRunFetcher):
             truncated_logs=truncated_logs,
         )
 
-    def _create_error_result(
-        self,
-        message: str,
-        unique_id: str | None = None,
-        relation_name: str | None = None,
-        target: str | None = None,
-        step_name: str | None = None,
-        finished_at: str | None = None,
-        compiled_code: str | None = None,
-        truncated_logs: str | None = None,
-    ) -> OutputStepSchema:
+    def _create_error_result(self, message: str, unique_id: (str | None)=None,
+        relation_name: (str | None)=None, target: (str | None)=None, step_name:
+        (str | None)=None, finished_at: (str | None)=None, compiled_code: (str |
+        None)=None, truncated_logs: (str | None)=None) ->OutputStepSchema:
         """Create a standardized error results using OutputStepSchema."""
-        error = OutputResultSchema(
+        error_result = OutputResultSchema(
             unique_id=unique_id,
             relation_name=relation_name,
             message=message,
             compiled_code=compiled_code,
-            truncated_logs=truncated_logs,
         )
+    
         return OutputStepSchema(
-            results=[error],
+            target=target,
             step_name=step_name,
             finished_at=finished_at,
-            target=target,
+            results=[error_result],
         )
 
     async def _check_source_freshness_errors(
