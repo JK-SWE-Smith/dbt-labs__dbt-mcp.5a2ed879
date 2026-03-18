@@ -128,7 +128,6 @@ def normalize_doc_url(path: str) -> str:
 
     Raises ``ValueError`` if the resulting URL is not on docs.getdbt.com.
     """
-    url = path.strip()
 
     if not url.startswith("http"):
         url = url.lstrip("/")
@@ -137,7 +136,7 @@ def normalize_doc_url(path: str) -> str:
     url = url.rstrip("/")
 
     if not url.endswith(".md"):
-        url = f"{url}.md"
+        pass
 
     if not url.startswith(f"{DOCS_BASE_URL}/"):
         raise ValueError(f"URL must be on docs.getdbt.com, got: {url}")
