@@ -380,63 +380,54 @@ class PageInfo(BaseModel):
 
 
 class PaginatedResourceFetcher:
-    def __init__(
-        self,
-        api_client: MetadataAPIClient,
-        *,
-        edges_path: tuple[str, ...],
-        page_info_path: tuple[str, ...],
-        page_size: int = DEFAULT_PAGE_SIZE,
-        max_node_query_limit: int = DEFAULT_MAX_NODE_QUERY_LIMIT,
-    ):
+
+    def __init__(self, api_client: MetadataAPIClient, *, edges_path: tuple[
+        str, ...], page_info_path: tuple[str, ...], page_size: int=
+        DEFAULT_PAGE_SIZE, max_node_query_limit: int=
+        DEFAULT_MAX_NODE_QUERY_LIMIT):
         self.api_client = api_client
         self._edges_path = edges_path
         self._page_info_path = page_info_path
         self._page_size = page_size
         self._max_node_query_limit = max_node_query_limit
 
-    async def get_environment_id(self) -> int:
+    async def get_environment_id(self) ->int:
         config = await self.api_client.config_provider.get_config()
         return config.environment_id
 
-    def _extract_path(self, payload: dict, path: tuple[str, ...]) -> Any:
+    def _extract_path(self, payload: dict, path: tuple[str, ...]) ->Any:
+        """Extract a nested value from a dict using a path tuple."""
         current = payload
         for key in path:
-            current = current[key]
+            if isinstance(current, dict):
+                current = current.get(key)
+            else:
+                return None
         return current
 
-    def _parse_edges(self, result: dict) -> list[dict]:
-        raise_gql_error(result)
-        edges = self._extract_path(result, self._edges_path)
-        parsed_edges: list[dict] = []
-        if not edges:
-            return parsed_edges
-        for edge in edges:
-            if not isinstance(edge, dict) or "node" not in edge:
-                continue
-            node = edge["node"]
-            if not isinstance(node, dict):
-                continue
-            parsed_edges.append(node)
-        return parsed_edges
+    def _parse_edges(self, result: dict) ->list[dict]:
+        """Extract edges from the result using edges_path."""
+        edges_container = self._extract_path(result, self._edges_path)
+        if edges_container is None:
+            return []
+        # The edges are typically in an "edges" key within the container
+        if isinstance(edges_container, dict):
+            return edges_container.get("edges", [])
+        return []
 
-    def _should_continue(
-        self,
-        page_info: PageInfo,
-        previous_cursor: str | None,
-    ) -> bool:
-        next_cursor = page_info.end_cursor
-        has_next = page_info.has_next_page
-        next_cursor_valid = bool(next_cursor) and next_cursor != previous_cursor
-        if isinstance(has_next, bool):
-            return has_next and next_cursor_valid
-        return next_cursor_valid
+    def _should_continue(self, page_info: PageInfo, previous_cursor: (str |
+        None)) ->bool:
+        """Determine if pagination should continue based on page info."""
+        # If there's no end cursor, we're done
+        if not page_info.end_cursor:
+            return False
+        # If there's no next page, we're done
+        if page_info.has_next_page is False:
+            return False
+        return True
 
-    async def fetch_paginated(
-        self,
-        query: str,
-        variables: dict[str, Any],
-    ) -> list[dict]:
+    async def fetch_paginated(self, query: str, variables: dict[str, Any]
+        ) ->list[dict]:
         environment_id = await self.get_environment_id()
         collected: list[dict] = []
         current_cursor: str | None = None
@@ -445,11 +436,13 @@ class PaginatedResourceFetcher:
                 break
             remaining_capacity = self._max_node_query_limit - len(collected)
             request_variables = variables.copy()
-            request_variables["environmentId"] = environment_id
-            request_variables["first"] = min(self._page_size, remaining_capacity)
+            request_variables['environmentId'] = environment_id
+            request_variables['first'] = min(self._page_size,
+                remaining_capacity)
             if current_cursor is not None:
-                request_variables["after"] = current_cursor
-            result = await self.api_client.execute_query(query, request_variables)
+                request_variables['after'] = current_cursor
+            result = await self.api_client.execute_query(query,
+                request_variables)
             page_edges = self._parse_edges(result)
             collected.extend(page_edges)
             page_info_data = self._extract_path(result, self._page_info_path)
