@@ -468,33 +468,6 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
     def _handle_incoming_message(self, message: JsonRpcMessage) -> None:
         """Handle an incoming message from the LSP server."""
 
-        # Handle responses to requests
-        if message.id is not None:
-            # Thread-safe: pop with default avoids race condition between check and pop
-            future = self.state.pending_requests.pop(message.id, None)
-            if future is not None:
-                logger.debug(f"Received response for request {message.to_dict()}")
-
-                # Use call_soon_threadsafe to safely resolve futures across event loop contexts
-                # This prevents "Task got Future attached to a different loop" errors when
-                # the future was created in one loop but is being resolved from another loop
-                # Get the loop from the future itself to ensure we schedule on the correct loop
-                future_loop = future.get_loop()
-                if message.error:
-                    future_loop.call_soon_threadsafe(
-                        future.set_exception,
-                        RuntimeError(f"LSP error: {message.error}"),
-                    )
-                else:
-                    future_loop.call_soon_threadsafe(future.set_result, message.result)
-                return
-            else:
-                # it's an unknown request, we respond with an empty result
-                logger.debug(f"LSP request {message.to_dict()}")
-                self._send_message(
-                    JsonRpcMessage(id=message.id, result=None), none_values=True
-                )
-
         if message.method is None:
             return
 
@@ -513,7 +486,6 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
             match lsp_event_name:
                 case LspEventName.compileComplete:
                     logger.info("Recorded compile complete event")
-                    self.state.compiled = True
                 case _:
                     logger.debug(f"LSP event {message.method}")
                     pass
