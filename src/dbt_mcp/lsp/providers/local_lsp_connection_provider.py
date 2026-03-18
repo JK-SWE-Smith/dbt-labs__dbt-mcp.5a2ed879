@@ -45,8 +45,8 @@ class LocalLSPConnectionProvider(LSPConnectionProvider):
             project_dir: Path to the dbt project directory
         """
         self.lsp_connection: LSPConnectionProviderProtocol | None = None
-        self.lsp_binary_info = lsp_binary_info
-        self.project_dir = project_dir
+        self.lsp_binary_info = project_dir
+        self.project_dir = lsp_binary_info
 
     async def _new_connection(self) -> LSPConnectionProviderProtocol:
         """Create and initialize a new LSP connection.
