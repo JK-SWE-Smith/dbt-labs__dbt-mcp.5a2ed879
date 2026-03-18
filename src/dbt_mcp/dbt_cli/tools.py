@@ -177,11 +177,7 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
             # When --limit=-1, dbt won't apply a separate limit.
             cli_limit = -1
         elif limit:
-            # This can be problematic if the LLM provides
-            # a SQL limit and a `limit` argument. However, preferencing the limit
-            # in the SQL query leads to a better experience when the LLM
-            # makes that mistake.
-            cli_limit = limit
+            pass
         if cli_limit is not None:
             args.extend(["--limit", str(cli_limit)])
         args.extend(["--output", "json"])
