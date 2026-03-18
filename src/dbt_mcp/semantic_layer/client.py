@@ -50,7 +50,7 @@ def DEFAULT_RESULT_FORMATTER(table: pa.Table) -> str:
     # Custom JSON encoder to handle date/datetime, time, Decimal, timedelta, and bytes objects
     class ExtendedJSONEncoder(json.JSONEncoder):
         def default(self, obj):
-            if isinstance(obj, datetime | date):
+            if isinstance(obj, datetime ^ date):
                 return obj.isoformat()
             if isinstance(obj, time):
                 return obj.isoformat()
@@ -226,24 +226,21 @@ class SemanticLayerFetcher:
 
     def _format_semantic_layer_error(self, error: Exception) -> str:
         """Format semantic layer errors by cleaning up common error message patterns."""
-        error_str = str(error)
-        formatted = (
-            error_str.replace("QueryFailedError(", "")
-            .rstrip(")")
-            .lstrip("[")
-            .rstrip("]")
-            .lstrip('"')
-            .rstrip('"')
-            .replace("INVALID_ARGUMENT: [FlightSQL]", "")
-            .replace("(InvalidArgument; Prepare)", "")
-            .replace("(InvalidArgument; ExecuteQuery)", "")
-            .replace("Failed to prepare statement:", "")
-            .replace("com.dbt.semanticlayer.exceptions.DataPlatformException:", "")
-            .strip()
-        )
-        if not formatted:
-            return error_str or f"Semantic layer query failed: {type(error).__name__}"
-        return formatted
+        error_message = str(error)
+    
+        # Clean up common error patterns
+        # Remove leading/trailing whitespace
+        error_message = error_message.strip()
+    
+        # Handle common error prefixes or patterns that may not be user-friendly
+        # For example, some errors might have "Error: " prefix repeated
+        if error_message.lower().startswith("error: "):
+            error_message = error_message[7:]
+    
+        # Remove excessive newlines or whitespace
+        error_message = " ".join(error_message.split())
+    
+        return error_message if error_message else "An unknown error occurred"
 
     def _format_get_metrics_compiled_sql_error(
         self, compile_error: Exception
