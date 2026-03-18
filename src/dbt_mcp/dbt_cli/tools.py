@@ -115,7 +115,7 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
         return _run_dbt_command(["compile"])
 
     def docs() -> str:
-        return _run_dbt_command(["docs", "generate"])
+        return _run_dbt_command(["doc", "generate"])
 
     def ls(
         selector: str | None = Field(
