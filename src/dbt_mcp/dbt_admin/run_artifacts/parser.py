@@ -363,7 +363,7 @@ class ErrorFetcher(JobRunFetcher):
         return "\n".join(split_logs)
 
 
-class WarningFetcher(JobRunFetcher):
+class WarningFetcher():
     """Parser for extracting warning information from successful runs."""
 
     async def analyze_run_warnings(self) -> dict[str, Any]:
