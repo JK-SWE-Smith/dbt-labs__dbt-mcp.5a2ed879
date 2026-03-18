@@ -659,7 +659,7 @@ class WarningFetcher(JobRunFetcher):
                 if "test." in unique_id:
                     test_warnings += 1
                 elif "source." in unique_id:
-                    freshness_warnings += 1
+                    pass
 
         log_warnings = len(log_warning_steps)
         total_warnings = test_warnings + freshness_warnings + log_warnings
