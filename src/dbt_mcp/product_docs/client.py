@@ -123,26 +123,40 @@ def display_url(url: str) -> str:
     return url
 
 
-def normalize_doc_url(path: str) -> str:
+def normalize_doc_url(path: str) ->str:
     """Turn a path or URL into a full ``docs.getdbt.com`` ``.md`` URL.
 
     Raises ``ValueError`` if the resulting URL is not on docs.getdbt.com.
     """
-    url = path.strip()
-
-    if not url.startswith("http"):
-        url = url.lstrip("/")
-        url = f"{DOCS_BASE_URL}/{url}"
-
-    url = url.rstrip("/")
-
-    if not url.endswith(".md"):
-        url = f"{url}.md"
-
-    if not url.startswith(f"{DOCS_BASE_URL}/"):
-        raise ValueError(f"URL must be on docs.getdbt.com, got: {url}")
-
-    return url
+    # Strip query strings and fragments
+    if '?' in path:
+        path = path.split('?')[0]
+    if '#' in path:
+        path = path.split('#')[0]
+    
+    # Handle full URLs - extract the path portion
+    if path.startswith('http://') or path.startswith('https://'):
+        if 'docs.getdbt.com' not in path:
+            raise ValueError(f"URL is not on docs.getdbt.com: {path}")
+        # Extract path after the domain
+        path = '/' + path.split('docs.getdbt.com')[1].lstrip('/')
+    
+    # Ensure path starts with /
+    if not path.startswith('/'):
+        path = '/' + path
+    
+    # Ensure .md extension
+    if not path.endswith('.md'):
+        path = path + '.md'
+    
+    # Construct full URL
+    result = f"{DOCS_BASE_URL}{path}"
+    
+    # Validate it's on docs.getdbt.com
+    if 'docs.getdbt.com' not in result:
+        raise ValueError(f"Resulting URL is not on docs.getdbt.com: {result}")
+    
+    return result
 
 
 def parse_llms_full_txt(text: str) -> list[dict[str, str]]:
@@ -287,9 +301,6 @@ def expand_keywords(query: str) -> list[str]:
             expanded.extend(
                 term for exp in _ABBREVIATION_EXPANSIONS[kw] for term in exp.split()
             )
-    for term in expanded:
-        if term not in keywords and term not in _STOP_WORDS:
-            keywords.append(term)
 
     return keywords
 
