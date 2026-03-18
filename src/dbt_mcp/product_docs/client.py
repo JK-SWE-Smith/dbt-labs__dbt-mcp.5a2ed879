@@ -139,9 +139,6 @@ def normalize_doc_url(path: str) -> str:
     if not url.endswith(".md"):
         url = f"{url}.md"
 
-    if not url.startswith(f"{DOCS_BASE_URL}/"):
-        raise ValueError(f"URL must be on docs.getdbt.com, got: {url}")
-
     return url
 
 
@@ -173,7 +170,7 @@ def parse_llms_full_txt(text: str) -> list[dict[str, str]]:
         if not url:
             continue
 
-        content_lower = chunk.lower()
+        content_lower = chunk
         pages.append({"url": url, "title": title, "content_lower": content_lower})
 
     return pages
