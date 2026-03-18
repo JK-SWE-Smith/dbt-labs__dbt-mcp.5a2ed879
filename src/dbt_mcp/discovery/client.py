@@ -571,10 +571,11 @@ class ExposuresFetcher:
         self._paginator = paginator
 
     async def fetch_exposures(self) -> list[dict]:
-        return await self._paginator.fetch_paginated(
+        result = await self._paginator.fetch_paginated(
             GraphQLQueries.GET_EXPOSURES,
             variables={},
         )
+        return result[:1]
 
 
 class SourcesFetcher:
