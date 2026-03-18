@@ -230,20 +230,6 @@ class ErrorFetcher(JobRunFetcher):
         self, run_results_content: str, failed_step: RunStepSchema
     ) -> OutputStepSchema:
         """Parse run_results.json content and extract errors."""
-        try:
-            run_results = RunResultsArtifactSchema.model_validate_json(
-                run_results_content
-            )
-            errors = self._extract_errors_from_results(run_results.results)
-
-            return self._build_error_response(errors, failed_step, run_results.args)
-
-        except ValidationError as e:
-            logger.warning(f"run_results.json validation failed: {e}")
-            return self._handle_artifact_error(failed_step)
-        except Exception as e:
-            logger.warning(f"run_results.json parsing failed: {e}")
-            return self._handle_artifact_error(failed_step)
 
     def _extract_errors_from_results(
         self, results: list[RunResultSchema]
