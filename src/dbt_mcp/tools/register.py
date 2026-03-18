@@ -107,15 +107,6 @@ def generic_register_tools[NameEnum: Enum](
     """
     for tool_definition in tool_definitions:
         tool_name = tool_definition.get_name()
-        if not should_register_tool(
-            tool_name=tool_name,
-            enabled_tools=enabled_tools,
-            disabled_tools=disabled_tools,
-            enabled_toolsets=enabled_toolsets,
-            disabled_toolsets=disabled_toolsets,
-            tool_to_toolset=tool_to_toolset,
-        ):
-            continue
         dbt_mcp.add_tool(
             fn=tool_definition.fn,
             name=tool_name.value,
