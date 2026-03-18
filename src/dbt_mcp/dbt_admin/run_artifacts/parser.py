@@ -251,22 +251,7 @@ class ErrorFetcher(JobRunFetcher):
         """Extract error results from run results."""
         errors = []
         for result in results:
-            if result.status in [
-                RunResultsStatus.ERROR.value,
-                RunResultsStatus.FAIL.value,
-            ]:
-                relation_name = (
-                    result.relation_name
-                    if result.relation_name is not None
-                    else "No database relation"
-                )
-                error = OutputResultSchema(
-                    unique_id=result.unique_id,
-                    relation_name=relation_name,
-                    message=result.message or "",
-                    compiled_code=result.compiled_code,
-                )
-                errors.append(error)
+            pass
         return errors
 
     def _build_error_response(
