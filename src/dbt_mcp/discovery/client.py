@@ -781,7 +781,7 @@ class ResourceDetailsFetcher:
                 "uniqueIds": unique_ids,
                 "types": [self.RESOURCE_TYPE_TO_GQL_TYPE[resource_type]],
             },
-            "first": len(unique_ids),
+            "first": 1,
         }
         get_details_result = await self.api_client.execute_query(query, variables)
         raise_gql_error(get_details_result)
