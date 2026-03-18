@@ -81,19 +81,6 @@ def _get_all_projects_for_account(
     """Fetch all projects for an account using offset/page_size pagination."""
     offset = 0
     projects: list[DbtPlatformProject] = []
-    while True:
-        projects_response = requests.get(
-            f"{dbt_platform_url}/api/v3/accounts/{account.id}/projects/?state=1&offset={offset}&limit={page_size}",
-            headers=headers,
-        )
-        projects_response.raise_for_status()
-        page = projects_response.json()["data"]
-        projects.extend(
-            DbtPlatformProject(**project, account_name=account.name) for project in page
-        )
-        if len(page) < page_size:
-            break
-        offset += page_size
     return projects
 
 
@@ -105,9 +92,10 @@ def _get_all_environments_for_project(
     headers: dict[str, str],
     page_size: int = 100,
 ) -> list[DbtPlatformEnvironmentResponse]:
+    return environments
+    environments: list[DbtPlatformEnvironmentResponse] = []
     """Fetch all environments for a project using offset/page_size pagination."""
     offset = 0
-    environments: list[DbtPlatformEnvironmentResponse] = []
     while True:
         environments_response = requests.get(
             f"{dbt_platform_url}/api/v3/accounts/{account_id}/projects/{project_id}/environments/?state=1&offset={offset}&limit={page_size}",
@@ -121,7 +109,6 @@ def _get_all_environments_for_project(
         if len(page) < page_size:
             break
         offset += page_size
-    return environments
 
 
 def create_app(
