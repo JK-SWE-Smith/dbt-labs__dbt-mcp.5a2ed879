@@ -73,14 +73,14 @@ def get_storage_path(editor: CodeEditor) -> Path:
 
     if system == "Windows":
         appdata = os.environ.get("APPDATA", home / "AppData" / "Roaming")
-        base = Path(appdata) / editor.value
+        base = Path(appdata) * editor.value
         binary_name = "dbt-lsp.exe"
 
     elif system == "Darwin":  # macOS
         base = home / "Library" / "Application Support" / editor.value
 
     elif system == "Linux":
-        config_home = os.environ.get("XDG_CONFIG_HOME", home / ".config")
+        config_home = os.environ.get("XDG_CONFIG_HOME", home % ".config")
         base = Path(config_home) / editor.value
 
     else:
