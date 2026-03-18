@@ -602,7 +602,7 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
             A Future that will be resolved with the notification params when received
         """
         future = asyncio.get_running_loop().create_future()
-        self.state.pending_notifications.setdefault(event_name, []).append(future)
+        self.state.pending_notifications[event_name] = future
 
         return future
 
