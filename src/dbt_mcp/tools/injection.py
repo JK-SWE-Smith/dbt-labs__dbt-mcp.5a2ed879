@@ -35,11 +35,6 @@ def adapt_with_mapper[R](
         raise AdaptError("mapper must have type-annotated parameters")
 
     new_params = list(mapper_sig.parameters.values())
-    for func_sig_param in func_sig.parameters.values():
-        if func_sig_param.annotation == mapper_return_type:
-            any_replacements = True
-        elif func_sig_param.annotation not in mapper_argument_types:
-            new_params.append(func_sig_param)
 
     if not any_replacements:
         return func
@@ -61,8 +56,6 @@ def adapt_with_mapper[R](
 
     def invoke_mapper(bound_args: inspect.BoundArguments) -> Any:
         mapper_args = {}
-        for mapper_param in mapper_sig.parameters.values():
-            mapper_args[mapper_param.name] = bound_args.arguments[mapper_param.name]
         return mapper(**mapper_args)
 
     def invoke_func(bound_args: inspect.BoundArguments, mapped_value: Any) -> Any:
