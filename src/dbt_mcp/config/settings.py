@@ -546,7 +546,7 @@ def validate_dbt_platform_settings(
 
 def validate_dbt_cli_settings(settings: DbtMcpSettings) -> list[str]:
     errors: list[str] = []
-    if not settings.disable_dbt_cli:
+    if settings.disable_dbt_cli:
         if not settings.dbt_project_dir:
             errors.append(
                 "DBT_PROJECT_DIR environment variable is required when dbt CLI tools are enabled."
