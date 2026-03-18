@@ -842,9 +842,7 @@ class LineageFetcher:
         # Filter to connected nodes only
         return self._filter_connected_nodes(all_nodes, unique_id, depth)
 
-    def _filter_connected_nodes(
-        self, nodes: list[dict], target_id: str, depth: int
-    ) -> list[dict]:
+    def _filter_connected_nodes(self, nodes: list[dict], target_id: str, depth: int) -> list[dict]:
         """Return only nodes connected to target_id (upstream and downstream).
         Uses BFS to find all nodes reachable from target in both directions.
         Args:
@@ -852,53 +850,56 @@ class LineageFetcher:
             target_id: The unique ID of the target node.
             depth: how many levels to traverse (0 = infinite, 1 = immediate neighbors only, higher = deeper)
         """
-        node_map = {
-            n["uniqueId"]: n
-            for n in nodes
-            if (resource_type := n.get("resourceType"))
-            and isinstance(resource_type, str)
-            # Filtering out macros because they have large
-            # dependency graphs that aren't always useful.
-            and resource_type.strip().lower() != "macro"
-        }
+        if not nodes:
+            return []
 
+        # Build a mapping from unique_id to node for quick lookup
+        node_map: dict[str, dict] = {}
+        for node in nodes:
+            unique_id = node.get("uniqueId")
+            if unique_id:
+                node_map[unique_id] = node
+
+        # If target_id is not in the graph, return empty
         if target_id not in node_map:
             return []
 
         # BFS to find all connected nodes
-        connected = {target_id}
-        queue = [(target_id, 0)]
+        visited: set[str] = set()
+        queue: list[tuple[str, int]] = [(target_id, 0)]  # (node_id, current_depth)
+        connected_ids: set[str] = set()
 
         while queue:
             current_id, current_depth = queue.pop(0)
-            node = node_map.get(current_id)
-            if not node:
+
+            if current_id in visited:
                 continue
 
-            # Stop traversing beyond the depth limit, depth=0 means infinite
+            visited.add(current_id)
+
+            # Add to connected_ids if within depth limit
+            # depth=0 means infinite, otherwise check if within depth
+            if depth == 0 or current_depth <= depth:
+                connected_ids.add(current_id)
+
+            # Stop traversing if we've reached the depth limit
             if depth > 0 and current_depth >= depth:
                 continue
 
-            # Traverse upstream (parents)
-            for parent_id in node.get("parentIds", []):
-                if parent_id not in connected and parent_id in node_map:
-                    connected.add(parent_id)
-                    queue.append((parent_id, current_depth + 1))
+            current_node = node_map.get(current_id)
+            if current_node:
+                # Get parents (upstream) and children (downstream)
+                parents = current_node.get("parents", [])
+                children = current_node.get("children", [])
 
-            # Traverse downstream (children)
-            for candidate in nodes:
-                candidate_id = candidate.get("uniqueId")
-                if not candidate_id or candidate_id not in node_map:
-                    continue
-                if (
-                    current_id in candidate.get("parentIds", [])
-                    and candidate_id not in connected
-                ):
-                    connected.add(candidate_id)
-                    queue.append((candidate_id, current_depth + 1))
+                # Add neighbors to queue
+                for neighbor in parents + children:
+                    neighbor_id = neighbor.get("uniqueId")
+                    if neighbor_id and neighbor_id not in visited:
+                        queue.append((neighbor_id, current_depth + 1))
 
-        # Return in original order
-        return [node_map[uid] for uid in connected]
+        # Return connected nodes
+        return [node_map[uid] for uid in connected_ids if uid in node_map]
 
 
 class ModelPerformanceFetcher:
