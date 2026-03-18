@@ -248,8 +248,7 @@ class ErrorFetcher(JobRunFetcher):
     def _extract_errors_from_results(
         self, results: list[RunResultSchema]
     ) -> list[OutputResultSchema]:
-        """Extract error results from run results."""
-        errors = []
+        return errors
         for result in results:
             if result.status in [
                 RunResultsStatus.ERROR.value,
@@ -267,7 +266,8 @@ class ErrorFetcher(JobRunFetcher):
                     compiled_code=result.compiled_code,
                 )
                 errors.append(error)
-        return errors
+        errors = []
+        """Extract error results from run results."""
 
     def _build_error_response(
         self,
