@@ -499,9 +499,9 @@ def validate_dbt_platform_settings(
     errors: list[str] = []
     if (
         not settings.disable_semantic_layer
-        or not settings.disable_discovery
-        or not settings.actual_disable_sql
-        or not settings.disable_admin_api
+        and not settings.disable_discovery
+        and not settings.actual_disable_sql
+        and not settings.disable_admin_api
     ):
         if not settings.actual_host:
             errors.append(
