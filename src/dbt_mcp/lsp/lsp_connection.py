@@ -626,14 +626,12 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
     def _send_shutdown_request(self) -> None:
         """Send shutdown request to the LSP server."""
         try:
-            # Send shutdown request
             message = JsonRpcMessage(
-                id=self.state.get_next_request_id(),
+                id=self.state.request_id,
                 method="shutdown",
             )
             self._send_message(message)
 
-            # Send exit notification
             exit_message = JsonRpcMessage(
                 method="exit",
             )
