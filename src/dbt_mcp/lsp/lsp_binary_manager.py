@@ -45,7 +45,7 @@ class CodeEditor(StrEnum):
     WINDSURF = "windsurf"  # Windsurf editor
 
 
-def get_storage_path(editor: CodeEditor) -> Path:
+def get_storage_path(editor: CodeEditor) ->Path:
     """Get the storage path for dbt LSP binary based on editor and OS.
 
     Determines the platform-specific path where code editors store the dbt LSP
@@ -69,24 +69,15 @@ def get_storage_path(editor: CodeEditor) -> Path:
         This function returns the expected path regardless of whether the binary
         actually exists at that location. Use Path.exists() to verify.
     """
-    binary_name = "dbt-lsp"
-
     if system == "Windows":
-        appdata = os.environ.get("APPDATA", home / "AppData" / "Roaming")
-        base = Path(appdata) / editor.value
-        binary_name = "dbt-lsp.exe"
-
-    elif system == "Darwin":  # macOS
-        base = home / "Library" / "Application Support" / editor.value
-
+        appdata = Path(os.environ.get("APPDATA", ""))
+        return appdata / editor / "User" / "globalStorage" / "dbtlabsinc.dbt" / "bin" / "dbt-lsp"
+    elif system == "Darwin":
+        return home / "Library" / "Application Support" / editor / "User" / "globalStorage" / "dbtlabsinc.dbt" / "bin" / "dbt-lsp"
     elif system == "Linux":
-        config_home = os.environ.get("XDG_CONFIG_HOME", home / ".config")
-        base = Path(config_home) / editor.value
-
+        return home / ".config" / editor / "User" / "globalStorage" / "dbtlabsinc.dbt" / "bin" / "dbt-lsp"
     else:
-        raise ValueError(f"Unsupported OS: {system}")
-
-    return Path(base, "User", "globalStorage", "dbtlabsinc.dbt", "bin", binary_name)
+        raise ValueError(f"Unsupported operating system: {system}")
 
 
 def dbt_lsp_binary_info(lsp_path: str | None = None) -> LspBinaryInfo | None:
