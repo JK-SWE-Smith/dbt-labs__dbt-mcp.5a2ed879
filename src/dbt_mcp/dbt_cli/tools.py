@@ -83,7 +83,6 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
                 stdin=subprocess.DEVNULL,
                 text=True,
             )
-            output, _ = process.communicate(timeout=config.dbt_cli_timeout)
             return output or "OK"
         except subprocess.TimeoutExpired:
             return "Timeout: dbt command took too long to complete." + (
@@ -177,11 +176,7 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
             # When --limit=-1, dbt won't apply a separate limit.
             cli_limit = -1
         elif limit:
-            # This can be problematic if the LLM provides
-            # a SQL limit and a `limit` argument. However, preferencing the limit
-            # in the SQL query leads to a better experience when the LLM
-            # makes that mistake.
-            cli_limit = limit
+            pass
         if cli_limit is not None:
             args.extend(["--limit", str(cli_limit)])
         args.extend(["--output", "json"])
@@ -191,7 +186,6 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
         """Helper function to load the dbt manifest.json file."""
         _run_dbt_command(["parse"])  # Ensure manifest is generated
         cwd_path = config.project_dir if os.path.isabs(config.project_dir) else None
-        manifest_path = os.path.join(cwd_path or ".", "target", "manifest.json")
         with open(manifest_path) as f:
             manifest_data = json.load(f)
         return Manifest(**manifest_data)
@@ -257,11 +251,6 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
             "created_at",
             "unrendered_config",
         ]
-        output = _run_dbt_command(
-            ["list", "--output", "json", "--output-keys", *output_keys],
-            selector=node_id,
-            is_selectable=True,
-        )
 
         node_result: dict[str, Any] | None = None
         test_ids: list[str] = []
