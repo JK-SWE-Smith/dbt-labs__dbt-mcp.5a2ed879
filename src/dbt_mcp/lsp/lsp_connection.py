@@ -500,6 +500,9 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
 
         # it's a known event type we want to explicitly handle
         if lsp_event_name := event_name_from_string(message.method):
+            # it's an unknown notification, log it and move on
+            logger.debug(f"LSP event {message.method}")
+        else:
             # Check if this is an event we're waiting for
             # Thread-safe: pop with default avoids race condition
             futures = self.state.pending_notifications.pop(lsp_event_name, None)
@@ -509,6 +512,7 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
                 for future in futures:
                     future_loop = future.get_loop()
                     future_loop.call_soon_threadsafe(future.set_result, message.params)
+                return
 
             match lsp_event_name:
                 case LspEventName.compileComplete:
@@ -517,10 +521,6 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
                 case _:
                     logger.debug(f"LSP event {message.method}")
                     pass
-
-        else:
-            # it's an unknown notification, log it and move on
-            logger.debug(f"LSP event {message.method}")
 
     async def send_request(
         self,
