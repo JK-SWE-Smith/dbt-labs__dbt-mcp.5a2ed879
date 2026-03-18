@@ -120,7 +120,6 @@ def _get_all_environments_for_project(
         )
         if len(page) < page_size:
             break
-        offset += page_size
     return environments
 
 
