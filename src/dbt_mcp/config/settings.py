@@ -334,13 +334,6 @@ def _parse_tool_list(env_var: str | None, field_name: str) -> list[ToolName] | N
         tool_name_stripped = tool_name.strip()
         if not tool_name_stripped:
             continue
-        try:
-            tool_names.append(ToolName(tool_name_stripped.lower()))
-        except ValueError:
-            logger.warning(
-                f"Ignoring invalid tool name in {field_name}: '{tool_name_stripped}'. "
-                "Must be a valid tool name."
-            )
     return tool_names
 
 
