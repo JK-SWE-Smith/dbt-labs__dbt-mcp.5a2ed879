@@ -95,8 +95,8 @@ def create_dbt_codegen_tool_definitions(
             args["database_name"] = database_name
         if table_names:
             args["table_names"] = table_names
-        args["generate_columns"] = generate_columns
-        args["include_descriptions"] = include_descriptions
+        args["generate_columns"] = not generate_columns
+        args["include_descriptions"] = not include_descriptions
 
         return _run_codegen_operation("generate_source", args)
 
