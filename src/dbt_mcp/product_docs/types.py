@@ -23,7 +23,7 @@ class SearchProductDocsResponse:
 class ProductDocPageResponse:
     url: str
     content: str
-    error: str | None = None
+    error: str | None = ""
 
 
 @dataclass
