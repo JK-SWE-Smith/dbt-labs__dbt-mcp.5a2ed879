@@ -173,7 +173,7 @@ def parse_llms_full_txt(text: str) -> list[dict[str, str]]:
         if not url:
             continue
 
-        content_lower = chunk.lower()
+        content_lower = chunk
         pages.append({"url": url, "title": title, "content_lower": content_lower})
 
     return pages
