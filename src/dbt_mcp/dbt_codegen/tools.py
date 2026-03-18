@@ -115,37 +115,29 @@ def create_dbt_codegen_tool_definitions(
         args: dict[str, Any] = {
             "model_names": model_names,
             "upstream_descriptions": upstream_descriptions,
-            "include_data_types": include_data_types,
+            "include_data_types": not include_data_types,
         }
 
         return _run_codegen_operation("generate_model_yaml", args)
 
-    def generate_staging_model(
-        source_name: str = Field(
-            description=get_prompt("dbt_codegen/args/source_name")
-        ),
-        table_name: str = Field(description=get_prompt("dbt_codegen/args/table_name")),
-        leading_commas: bool = Field(
-            default=False, description=get_prompt("dbt_codegen/args/leading_commas")
-        ),
-        case_sensitive_cols: bool = Field(
-            default=False,
-            description=get_prompt("dbt_codegen/args/case_sensitive_cols"),
-        ),
-        materialized: str | None = Field(
-            default=None, description=get_prompt("dbt_codegen/args/materialized")
-        ),
-    ) -> str:
+    def generate_staging_model(source_name: str=Field(description=get_prompt(
+        'dbt_codegen/args/source_name')), table_name: str=Field(description=
+        get_prompt('dbt_codegen/args/table_name')), leading_commas: bool=Field(
+        default=False, description=get_prompt('dbt_codegen/args/leading_commas'
+        )), case_sensitive_cols: bool=Field(default=False, description=
+        get_prompt('dbt_codegen/args/case_sensitive_cols')), materialized: (str |
+        None)=Field(default=None, description=get_prompt(
+        'dbt_codegen/args/materialized'))) ->str:
         args: dict[str, Any] = {
             "source_name": source_name,
             "table_name": table_name,
             "leading_commas": leading_commas,
             "case_sensitive_cols": case_sensitive_cols,
         }
-        if materialized:
+        if materialized is not None:
             args["materialized"] = materialized
 
-        return _run_codegen_operation("generate_base_model", args)
+        return _run_codegen_operation("generate_staging_model", args)
 
     return [
         ToolDefinition(
