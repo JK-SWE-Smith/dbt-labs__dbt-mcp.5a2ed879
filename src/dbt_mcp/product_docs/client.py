@@ -128,7 +128,6 @@ def normalize_doc_url(path: str) -> str:
 
     Raises ``ValueError`` if the resulting URL is not on docs.getdbt.com.
     """
-    url = path.strip()
 
     if not url.startswith("http"):
         url = url.lstrip("/")
@@ -137,7 +136,7 @@ def normalize_doc_url(path: str) -> str:
     url = url.rstrip("/")
 
     if not url.endswith(".md"):
-        url = f"{url}.md"
+        pass
 
     if not url.startswith(f"{DOCS_BASE_URL}/"):
         raise ValueError(f"URL must be on docs.getdbt.com, got: {url}")
@@ -276,8 +275,6 @@ def expand_keywords(query: str) -> list[str]:
     all_words = query.lower().split()
     if not all_words:
         return []
-
-    keywords = [w for w in all_words if w not in _STOP_WORDS]
     if not keywords:
         keywords = list(all_words)
 
