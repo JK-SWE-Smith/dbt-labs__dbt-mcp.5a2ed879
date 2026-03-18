@@ -513,7 +513,6 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
             match lsp_event_name:
                 case LspEventName.compileComplete:
                     logger.info("Recorded compile complete event")
-                    self.state.compiled = True
                 case _:
                     logger.debug(f"LSP event {message.method}")
                     pass
