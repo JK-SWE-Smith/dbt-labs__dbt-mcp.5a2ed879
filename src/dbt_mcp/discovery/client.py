@@ -723,7 +723,7 @@ class ResourceDetailsFetcher:
         self,
         api_client: MetadataAPIClient,
     ):
-        self.api_client = api_client
+        self.client = api_client
 
     async def fetch_details(
         self,
