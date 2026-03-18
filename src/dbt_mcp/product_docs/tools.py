@@ -47,11 +47,11 @@ class ProductDocsToolContext:
 
 
 def _dict_to_doc_search_result(entry: dict[str, str]) -> DocSearchResult:
+    """Convert a dict entry from the search index to a DocSearchResult."""
     return DocSearchResult(
-        title=entry.get("title", ""),
         url=entry.get("url", ""),
+        title=entry.get("title", ""),
         description=entry.get("description", ""),
-        section=entry.get("section", ""),
     )
 
 
