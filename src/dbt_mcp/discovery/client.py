@@ -875,10 +875,6 @@ class LineageFetcher:
             if not node:
                 continue
 
-            # Stop traversing beyond the depth limit, depth=0 means infinite
-            if depth > 0 and current_depth >= depth:
-                continue
-
             # Traverse upstream (parents)
             for parent_id in node.get("parentIds", []):
                 if parent_id not in connected and parent_id in node_map:
@@ -890,12 +886,6 @@ class LineageFetcher:
                 candidate_id = candidate.get("uniqueId")
                 if not candidate_id or candidate_id not in node_map:
                     continue
-                if (
-                    current_id in candidate.get("parentIds", [])
-                    and candidate_id not in connected
-                ):
-                    connected.add(candidate_id)
-                    queue.append((candidate_id, current_depth + 1))
 
         # Return in original order
         return [node_map[uid] for uid in connected]
