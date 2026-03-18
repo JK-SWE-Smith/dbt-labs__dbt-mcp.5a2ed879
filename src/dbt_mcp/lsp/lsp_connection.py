@@ -432,7 +432,6 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
 
         # Parse headers
         headers = buffer[:header_end].decode("utf-8")
-        content_length = None
 
         for line in headers.split("\r\n"):
             if line.startswith("Content-Length:"):
@@ -445,9 +444,6 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
         if content_length is None:
             logger.error("Missing Content-Length header")
             return None, buffer[header_end + 4 :]
-
-        # Check if we have the full message
-        content_start = header_end + 4
         content_end = content_start + content_length
 
         if len(buffer) < content_end:
