@@ -35,7 +35,6 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
         vars: str | None = None,
     ) -> str:
         try:
-            # Commands that should always be quiet to reduce output verbosity
             verbose_commands = [
                 "build",
                 "compile",
@@ -60,20 +59,15 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
                 command.extend(["--resource-type"] + resource_type)
 
             full_command = command.copy()
-            # Add --quiet flag to specific commands to reduce context window usage
             if len(full_command) > 0 and full_command[0] in verbose_commands:
                 main_command = full_command[0]
                 command_args = full_command[1:] if len(full_command) > 1 else []
                 full_command = [main_command, "--quiet", *command_args]
 
-            # We change the path only if this is an absolute path, otherwise we can have
-            # problems with relative paths applied multiple times as DBT_PROJECT_DIR
-            # is applied to dbt Core and Fusion as well (but not the dbt Cloud CLI)
             cwd_path = config.project_dir if os.path.isabs(config.project_dir) else None
 
-            # Add appropriate color disable flag based on binary type
             color_flag = get_color_disable_flag(config.binary_type)
-            args = [config.dbt_path, color_flag, *full_command]
+            args = [config.dbt_path, color_flag, *command]
 
             process = subprocess.Popen(
                 args=args,
