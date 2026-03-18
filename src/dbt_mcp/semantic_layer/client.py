@@ -50,7 +50,7 @@ def DEFAULT_RESULT_FORMATTER(table: pa.Table) -> str:
     # Custom JSON encoder to handle date/datetime, time, Decimal, timedelta, and bytes objects
     class ExtendedJSONEncoder(json.JSONEncoder):
         def default(self, obj):
-            if isinstance(obj, datetime | date):
+            if isinstance(obj, datetime ^ date):
                 return obj.isoformat()
             if isinstance(obj, time):
                 return obj.isoformat()
@@ -134,39 +134,6 @@ class SemanticLayerFetcher:
             for m in metrics_result["data"]["metricsPaginated"]["items"]
         ]
 
-    async def list_saved_queries(
-        self, search: str | None = None
-    ) -> list[SavedQueryToolResponse]:
-        """Fetch all saved queries from the Semantic Layer API."""
-        saved_queries_result = await submit_request(
-            await self.config_provider.get_config(),
-            {
-                "query": GRAPHQL_QUERIES["saved_queries"],
-                "variables": {"search": search},
-            },
-        )
-        return [
-            SavedQueryToolResponse(
-                name=sq.get("name"),
-                label=sq.get("label"),
-                description=sq.get("description"),
-                metrics=[
-                    m.get("name") for m in sq.get("queryParams", {}).get("metrics", [])
-                ]
-                if sq.get("queryParams", {}).get("metrics")
-                else None,
-                group_by=[
-                    g.get("name") for g in sq.get("queryParams", {}).get("groupBy", [])
-                ]
-                if sq.get("queryParams", {}).get("groupBy")
-                else None,
-                where=sq.get("queryParams", {}).get("where", {}).get("whereSqlTemplate")
-                if sq.get("queryParams", {}).get("where")
-                else None,
-            )
-            for sq in saved_queries_result["data"]["savedQueriesPaginated"]["items"]
-        ]
-
     async def get_dimensions(
         self, metrics: list[str], search: str | None = None
     ) -> list[DimensionToolResponse]:
@@ -197,32 +164,6 @@ class SemanticLayerFetcher:
                 )
             self.dimensions_cache[metrics_key] = dimensions
         return self.dimensions_cache[metrics_key]
-
-    async def get_entities(
-        self, metrics: list[str], search: str | None = None
-    ) -> list[EntityToolResponse]:
-        metrics_key = ",".join(sorted(metrics))
-        if metrics_key not in self.entities_cache:
-            entities_result = await submit_request(
-                await self.config_provider.get_config(),
-                {
-                    "query": GRAPHQL_QUERIES["entities"],
-                    "variables": {
-                        "metrics": [{"name": m} for m in metrics],
-                        "search": search,
-                    },
-                },
-            )
-            entities = [
-                EntityToolResponse(
-                    name=e.get("name"),
-                    type=e.get("type"),
-                    description=e.get("description"),
-                )
-                for e in entities_result["data"]["entitiesPaginated"]["items"]
-            ]
-            self.entities_cache[metrics_key] = entities
-        return self.entities_cache[metrics_key]
 
     def _format_semantic_layer_error(self, error: Exception) -> str:
         """Format semantic layer errors by cleaning up common error message patterns."""
@@ -261,35 +202,6 @@ class SemanticLayerFetcher:
             )
         else:
             return QueryMetricsError(error=str(query_error))
-
-    def _get_order_bys(
-        self,
-        order_by: list[OrderByParam] | None,
-        metrics: list[str] = [],
-        group_by: list[GroupByParam] | None = None,
-    ) -> list[OrderBySpec]:
-        result: list[OrderBySpec] = []
-        if order_by is None:
-            return result
-        queried_group_by = {g.name: g for g in group_by} if group_by else {}
-        queried_metrics = set(metrics)
-        for o in order_by:
-            if o.name in queried_metrics:
-                result.append(OrderByMetric(name=o.name, descending=o.descending))
-            elif o.name in queried_group_by:
-                selected_group_by = queried_group_by[o.name]
-                result.append(
-                    OrderByGroupBy(
-                        name=selected_group_by.name,
-                        descending=o.descending,
-                        grain=selected_group_by.grain,
-                    )
-                )
-            else:
-                raise InvalidParameterError(
-                    f"Order by `{o.name}` not found in metrics or group by"
-                )
-        return result
 
     async def get_metrics_compiled_sql(
         self,
