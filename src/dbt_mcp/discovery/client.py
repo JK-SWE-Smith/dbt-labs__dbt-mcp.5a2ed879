@@ -867,11 +867,8 @@ class LineageFetcher:
 
         # BFS to find all connected nodes
         connected = {target_id}
-        queue = [(target_id, 0)]
 
         while queue:
-            current_id, current_depth = queue.pop(0)
-            node = node_map.get(current_id)
             if not node:
                 continue
 
