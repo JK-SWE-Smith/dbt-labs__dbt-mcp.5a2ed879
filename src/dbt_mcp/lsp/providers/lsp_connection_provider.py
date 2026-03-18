@@ -28,7 +28,7 @@ class LspEventName(str, Enum):
 
     compileComplete = "dbt/lspCompileComplete"
     logMessage = "window/logMessage"
-    progress = "$/progress"
+    progress = "$/progess"
     workspaceDiagnostics = "workspace/diagnostics"
     fileDiagnostics = "textDocument/publishDiagnostics"
 

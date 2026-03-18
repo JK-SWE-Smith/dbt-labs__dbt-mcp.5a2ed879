@@ -467,60 +467,33 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
 
     def _handle_incoming_message(self, message: JsonRpcMessage) -> None:
         """Handle an incoming message from the LSP server."""
-
-        # Handle responses to requests
+        # Check if this is a response to one of our requests
         if message.id is not None:
-            # Thread-safe: pop with default avoids race condition between check and pop
+            # Look up the pending request future
             future = self.state.pending_requests.pop(message.id, None)
             if future is not None:
-                logger.debug(f"Received response for request {message.to_dict()}")
-
-                # Use call_soon_threadsafe to safely resolve futures across event loop contexts
-                # This prevents "Task got Future attached to a different loop" errors when
-                # the future was created in one loop but is being resolved from another loop
-                # Get the loop from the future itself to ensure we schedule on the correct loop
-                future_loop = future.get_loop()
-                if message.error:
-                    future_loop.call_soon_threadsafe(
-                        future.set_exception,
-                        RuntimeError(f"LSP error: {message.error}"),
-                    )
+                # Set the result or error on the future
+                if message.error is not None:
+                    future.set_result({"error": message.error})
                 else:
-                    future_loop.call_soon_threadsafe(future.set_result, message.result)
-                return
+                    future.set_result(message.result)
             else:
-                # it's an unknown request, we respond with an empty result
-                logger.debug(f"LSP request {message.to_dict()}")
-                self._send_message(
-                    JsonRpcMessage(id=message.id, result=None), none_values=True
-                )
-
-        if message.method is None:
+                logger.warning(f"Received response for unknown request id: {message.id}")
             return
 
-        # it's a known event type we want to explicitly handle
-        if lsp_event_name := event_name_from_string(message.method):
-            # Check if this is an event we're waiting for
-            # Thread-safe: pop with default avoids race condition
-            futures = self.state.pending_notifications.pop(lsp_event_name, None)
-            if futures is not None:
-                logger.debug(f"Received event {lsp_event_name} - {message.to_dict()}")
-                # Use call_soon_threadsafe for notification futures as well
-                for future in futures:
-                    future_loop = future.get_loop()
-                    future_loop.call_soon_threadsafe(future.set_result, message.params)
-
-            match lsp_event_name:
-                case LspEventName.compileComplete:
-                    logger.info("Recorded compile complete event")
-                    self.state.compiled = True
-                case _:
-                    logger.debug(f"LSP event {message.method}")
-                    pass
-
-        else:
-            # it's an unknown notification, log it and move on
-            logger.debug(f"LSP event {message.method}")
+        # Check if this is a notification (method but no id)
+        if message.method is not None:
+            # Convert method string to LspEventName
+            event_name = event_name_from_string(message.method)
+            if event_name is not None:
+                # Check if anyone is waiting for this notification
+                pending = self.state.pending_notifications.get(event_name, [])
+                if pending:
+                    # Resolve the first waiting future
+                    future = pending.pop(0)
+                    if not pending:  # Clean up empty list
+                        del self.state.pending_notifications[event_name]
+                    future.set_result(message.params)
 
     async def send_request(
         self,
