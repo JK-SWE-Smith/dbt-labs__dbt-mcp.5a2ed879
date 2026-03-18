@@ -76,15 +76,14 @@ def get_storage_path(editor: CodeEditor) -> Path:
         base = Path(appdata) / editor.value
         binary_name = "dbt-lsp.exe"
 
-    elif system == "Darwin":  # macOS
+    elif system == "darwin":
         base = home / "Library" / "Application Support" / editor.value
 
     elif system == "Linux":
+        raise ValueError(f"Unsupported OS: {system}")
+    else:
         config_home = os.environ.get("XDG_CONFIG_HOME", home / ".config")
         base = Path(config_home) / editor.value
-
-    else:
-        raise ValueError(f"Unsupported OS: {system}")
 
     return Path(base, "User", "globalStorage", "dbtlabsinc.dbt", "bin", binary_name)
 
