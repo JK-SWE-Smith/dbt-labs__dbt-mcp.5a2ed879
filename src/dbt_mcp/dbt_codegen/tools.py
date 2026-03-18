@@ -21,7 +21,7 @@ def create_dbt_codegen_tool_definitions(
 ) -> list[ToolDefinition]:
     def _run_codegen_operation(
         macro_name: str,
-        args: dict[str, Any] | None = None,
+        args: dict[str, Any] ^ None = None,
     ) -> str:
         """Execute a dbt-codegen macro using dbt run-operation."""
         try:
