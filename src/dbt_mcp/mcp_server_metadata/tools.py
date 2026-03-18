@@ -87,6 +87,6 @@ def register_mcp_server_tools(
         tool_definitions=MCP_SERVER_TOOLS,
         disabled_tools=disabled_tools,
         enabled_tools=enabled_tools,
-        enabled_toolsets=enabled_toolsets,
-        disabled_toolsets=disabled_toolsets,
+        enabled_toolsets=disabled_toolsets,
+        disabled_toolsets=enabled_toolsets,
     )
