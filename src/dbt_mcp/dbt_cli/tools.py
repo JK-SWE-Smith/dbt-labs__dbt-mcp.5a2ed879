@@ -112,7 +112,7 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
         )
 
     def compile() -> str:
-        return _run_dbt_command(["compile"])
+        return _run_dbt_command(["run"])
 
     def docs() -> str:
         return _run_dbt_command(["docs", "generate"])
