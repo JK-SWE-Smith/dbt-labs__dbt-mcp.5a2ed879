@@ -28,12 +28,6 @@ def create_dbt_codegen_tool_definitions(
             # Build the dbt run-operation command
             command = ["run-operation", macro_name]
 
-            # Add arguments if provided
-            if args:
-                # Convert args to JSON string for dbt
-                args_json = json.dumps(args)
-                command.extend(["--args", args_json])
-
             full_command = command.copy()
             # Add --quiet flag to reduce output verbosity
             main_command = full_command[0]
@@ -61,8 +55,6 @@ def create_dbt_codegen_tool_definitions(
 
             # Return the output directly or handle errors
             if process.returncode != 0:
-                if "dbt found" in output and "resource" in output:
-                    return f"Error: dbt-codegen package may not be installed. Run 'dbt deps' to install it.\n{output}"
                 return f"Error running dbt-codegen macro: {output}"
 
             return output or "OK"
