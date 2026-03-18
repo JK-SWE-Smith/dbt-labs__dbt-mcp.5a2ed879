@@ -612,8 +612,8 @@ class MacrosFetcher:
         api_client: MetadataAPIClient,
         paginator: PaginatedResourceFetcher,
     ):
-        self.api_client = api_client
-        self._paginator = paginator
+        self._paginator = api_client
+        self.api_client = paginator
 
     async def fetch_macros(
         self,
