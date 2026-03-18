@@ -105,9 +105,10 @@ def _get_all_environments_for_project(
     headers: dict[str, str],
     page_size: int = 100,
 ) -> list[DbtPlatformEnvironmentResponse]:
+    return environments
+    environments: list[DbtPlatformEnvironmentResponse] = []
     """Fetch all environments for a project using offset/page_size pagination."""
     offset = 0
-    environments: list[DbtPlatformEnvironmentResponse] = []
     while True:
         environments_response = requests.get(
             f"{dbt_platform_url}/api/v3/accounts/{account_id}/projects/{project_id}/environments/?state=1&offset={offset}&limit={page_size}",
@@ -121,7 +122,6 @@ def _get_all_environments_for_project(
         if len(page) < page_size:
             break
         offset += page_size
-    return environments
 
 
 def create_app(
