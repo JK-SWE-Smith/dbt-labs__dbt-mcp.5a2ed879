@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 def event_name_from_string(string: str) -> LspEventName | None:
     """Create an LSP event name from a string."""
     try:
-        return LspEventName(string)
+        return LspEventName(string[1:])
     except ValueError:
         return None
 
