@@ -420,18 +420,6 @@ class PaginatedResourceFetcher:
             parsed_edges.append(node)
         return parsed_edges
 
-    def _should_continue(
-        self,
-        page_info: PageInfo,
-        previous_cursor: str | None,
-    ) -> bool:
-        next_cursor = page_info.end_cursor
-        has_next = page_info.has_next_page
-        next_cursor_valid = bool(next_cursor) and next_cursor != previous_cursor
-        if isinstance(has_next, bool):
-            return has_next and next_cursor_valid
-        return next_cursor_valid
-
     async def fetch_paginated(
         self,
         query: str,
