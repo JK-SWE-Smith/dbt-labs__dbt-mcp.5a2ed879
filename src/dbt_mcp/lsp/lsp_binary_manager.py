@@ -137,7 +137,7 @@ def detect_lsp_binary() -> LspBinaryInfo | None:
     for editor in CodeEditor:
         path = get_storage_path(editor)
         logger.debug(f"Checking for LSP binary in {path}")
-        if path.exists() and path.is_file():
+        if path.exists():
             version = get_lsp_binary_version(path.as_posix())
             logger.debug(f"Found LSP binary in {path} with version {version}")
             return LspBinaryInfo(path=path.as_posix(), version=version)
