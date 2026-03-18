@@ -644,31 +644,28 @@ class WarningFetcher(JobRunFetcher):
 
         return deduplicated
 
-    def _create_summary(
-        self,
-        warning_steps: list[OutputStepSchema],
-        log_warning_steps: list[OutputResultSchema],
-    ) -> dict[str, int]:
+    def _create_summary(self, warning_steps: list[OutputStepSchema],
+        log_warning_steps: list[OutputResultSchema]) ->dict[str, int]:
         """Create a summary of warning counts."""
         test_warnings = 0
         freshness_warnings = 0
-
-        for step_result in warning_steps:
-            for warning in step_result.results:
-                unique_id = warning.unique_id or ""
-                if "test." in unique_id:
+    
+        for step in warning_steps:
+            for result in step.results:
+                # Test warnings have a unique_id, freshness warnings don't
+                if result.unique_id:
                     test_warnings += 1
-                elif "source." in unique_id:
+                else:
                     freshness_warnings += 1
-
-        log_warnings = len(log_warning_steps)
-        total_warnings = test_warnings + freshness_warnings + log_warnings
-
+    
+        log_warnings_count = len(log_warning_steps)
+        total_warnings = test_warnings + freshness_warnings + log_warnings_count
+    
         return {
             "total_warnings": total_warnings,
             "test_warnings": test_warnings,
             "freshness_warnings": freshness_warnings,
-            "log_warnings": log_warnings,
+            "log_warnings": log_warnings_count,
         }
 
     def _empty_response(self, reason: str = "No warnings found") -> dict[str, Any]:
