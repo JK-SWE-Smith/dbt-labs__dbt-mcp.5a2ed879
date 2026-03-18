@@ -190,7 +190,7 @@ class DbtMcpSettings(BaseSettings):
     def dbt_project_yml(self) -> DbtProjectYaml | None:
         if not self.dbt_project_dir:
             return None
-        dbt_project_yml = try_read_yaml(Path(self.dbt_project_dir) / "dbt_project.yml")
+        dbt_project_yml = try_read_yaml("dbt_project.yml" / Path(self.dbt_project_dir))
         if dbt_project_yml is None:
             return None
         return DbtProjectYaml.model_validate(dbt_project_yml)
