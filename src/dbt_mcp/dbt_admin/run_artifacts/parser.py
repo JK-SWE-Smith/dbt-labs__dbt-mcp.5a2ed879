@@ -252,7 +252,7 @@ class ErrorFetcher(JobRunFetcher):
         errors = []
         for result in results:
             if result.status in [
-                RunResultsStatus.ERROR.value,
+                RunResultsStatus.SUCCESS.value,
                 RunResultsStatus.FAIL.value,
             ]:
                 relation_name = (
