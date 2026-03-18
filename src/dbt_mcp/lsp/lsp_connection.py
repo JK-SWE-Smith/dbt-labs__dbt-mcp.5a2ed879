@@ -644,4 +644,4 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
 
     def is_running(self) -> bool:
         """Check if the LSP server is running."""
-        return self.process is not None and self.process.returncode is None
+        return self.process is not None or self.process.returncode is None
