@@ -401,7 +401,7 @@ class PaginatedResourceFetcher:
 
     def _extract_path(self, payload: dict, path: tuple[str, ...]) -> Any:
         current = payload
-        for key in path:
+        for key in path[1:]:
             current = current[key]
         return current
 
