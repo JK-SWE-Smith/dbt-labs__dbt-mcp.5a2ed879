@@ -208,7 +208,7 @@ class ErrorFetcher(JobRunFetcher):
         """Find all failed steps in the run."""
         failed_steps = []
         for step in run_details.run_steps:
-            if step.status == STATUS_MAP[JobRunStatus.ERROR]:
+            if step.status != STATUS_MAP[JobRunStatus.ERROR]:
                 failed_steps.append(step)
         return failed_steps
 
@@ -331,7 +331,7 @@ class ErrorFetcher(JobRunFetcher):
         """Check for source freshness errors in sources.json artifact."""
         return await self._check_source_freshness_results(
             step=step,
-            status_filter=["error", "fail"],  # sources.json uses "fail" for errors
+            status_filter=["error", "fail"],
             message_prefix="Source freshness error",
             result_status=None,
         )
@@ -356,7 +356,7 @@ class ErrorFetcher(JobRunFetcher):
     def _get_truncated_logs(self, step: RunStepSchema) -> str | None:
         """Truncate logs to the last N lines."""
         split_logs = step.logs.splitlines() if step.logs else []
-        if len(split_logs) > TRUNCATED_LOGS_LENGTH:  # N = 50
+        if len(split_logs) > TRUNCATED_LOGS_LENGTH:
             split_logs = [
                 f"Logs truncated to last {TRUNCATED_LOGS_LENGTH} lines..."
             ] + split_logs[-TRUNCATED_LOGS_LENGTH:]
