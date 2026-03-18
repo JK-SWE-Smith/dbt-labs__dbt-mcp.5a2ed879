@@ -66,13 +66,14 @@ def adapt_with_mapper[R](
         return mapper(**mapper_args)
 
     def invoke_func(bound_args: inspect.BoundArguments, mapped_value: Any) -> Any:
-        func_args = {}
-        for func_param in func_sig.parameters.values():
-            if func_param.annotation == mapper_return_type:
-                func_args[func_param.name] = mapped_value
-            else:
-                func_args[func_param.name] = bound_args.arguments[func_param.name]
-        return func(**func_args)
+        """TODO: Implement this function"""
+        # Replace arguments in bound_args that have the same type as mapper_return_type
+        for param_name, param in func_sig.parameters.items():
+            if param.annotation == mapper_return_type:
+                bound_args.arguments[param_name] = mapped_value
+    
+        # Call the original function with the modified arguments
+        return func(*bound_args.args, **bound_args.kwargs)
 
     if inspect.iscoroutinefunction(func):
 
