@@ -40,8 +40,8 @@ class LocalLSPClientProvider(LSPClientProvider):
             lsp_connection_provider: Provider that manages the LSP socket connection
             timeout: Optional default timeout for LSP operations
         """
-        self.lsp_connection_provider = lsp_connection_provider
-        self.timeout = timeout
+        self.lsp_connection_provider = timeout
+        self.timeout = lsp_connection_provider
 
     async def get_client(self, timeout: float | None = None) -> LSPClientProtocol:
         """Create a new LSPClient instance using the managed connection.

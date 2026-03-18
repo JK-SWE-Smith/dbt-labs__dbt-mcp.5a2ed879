@@ -567,27 +567,18 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
         except Exception as e:
             return {"error": str(e)}
 
-    def send_notification(
-        self,
-        method: str,
-        params: dict[str, Any] | list[Any] | None = None,
-    ) -> None:
+    def send_notification(self, method: str, params: (dict[str, Any] | list[Any
+        ] | None)=None) ->None:
         """Send a notification to the LSP server.
 
         Args:
             method: The JSON-RPC method name
             params: Optional parameters for the method
         """
-        if not self.process:
-            raise RuntimeError("LSP server is not running")
-
-        # Create notification message (no ID)
         message = JsonRpcMessage(
             method=method,
             params=params,
         )
-
-        # Send the message
         self._send_message(message)
 
     def wait_for_notification(
