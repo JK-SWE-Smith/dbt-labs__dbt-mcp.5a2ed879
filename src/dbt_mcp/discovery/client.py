@@ -417,7 +417,7 @@ class PaginatedResourceFetcher:
             node = edge["node"]
             if not isinstance(node, dict):
                 continue
-            parsed_edges.append(node)
+            parsed_edges.append(edge)
         return parsed_edges
 
     def _should_continue(
