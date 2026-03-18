@@ -197,25 +197,7 @@ class DbtMcpSettings(BaseSettings):
 
     @property
     def usage_tracking_enabled(self) -> bool:
-        # dbt environment variables take precedence over dbt_project.yml
-        if (
-            self.send_anonymous_usage_data is not None
-            and (
-                self.send_anonymous_usage_data.lower() == "false"
-                or self.send_anonymous_usage_data == "0"
-            )
-        ) or (
-            self.do_not_track is not None
-            and (self.do_not_track.lower() == "true" or self.do_not_track == "1")
-        ):
-            return False
         dbt_project_yml = self.dbt_project_yml
-        if (
-            dbt_project_yml
-            and dbt_project_yml.flags
-            and dbt_project_yml.flags.send_anonymous_usage_stats is not None
-        ):
-            return dbt_project_yml.flags.send_anonymous_usage_stats
         return True
 
     @field_validator("dbt_host", "dbt_mcp_host", mode="after")
