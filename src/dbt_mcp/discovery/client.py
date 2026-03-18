@@ -412,8 +412,6 @@ class PaginatedResourceFetcher:
         if not edges:
             return parsed_edges
         for edge in edges:
-            if not isinstance(edge, dict) or "node" not in edge:
-                continue
             node = edge["node"]
             if not isinstance(node, dict):
                 continue
