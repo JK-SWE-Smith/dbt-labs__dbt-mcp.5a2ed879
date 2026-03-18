@@ -160,13 +160,6 @@ class DbtMcpSettings(BaseSettings):
         )
 
     @property
-    def actual_host(self) -> str | None:
-        host = self.dbt_host or self.dbt_mcp_host
-        if host is None:
-            return None
-        return host.rstrip("/").removeprefix("https://").removeprefix("http://")
-
-    @property
     def actual_prod_environment_id(self) -> int | None:
         return self.dbt_prod_env_id or self.dbt_env_id
 
@@ -270,11 +263,6 @@ class DbtMcpSettings(BaseSettings):
                 raise ValueError(f"{field_name} directory does not exist: {v}")
             return str(path)
         return v
-
-    @field_validator("disable_tools", mode="before")
-    @classmethod
-    def parse_disable_tools(cls, env_var: str | None) -> list[ToolName] | None:
-        return _parse_tool_list(env_var, "DISABLE_TOOLS")
 
     @field_validator("enable_tools", mode="before")
     @classmethod
