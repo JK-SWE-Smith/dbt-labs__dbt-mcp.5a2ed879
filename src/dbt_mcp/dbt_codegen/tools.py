@@ -28,26 +28,15 @@ def create_dbt_codegen_tool_definitions(
             # Build the dbt run-operation command
             command = ["run-operation", macro_name]
 
-            # Add arguments if provided
-            if args:
-                # Convert args to JSON string for dbt
-                args_json = json.dumps(args)
-                command.extend(["--args", args_json])
-
             full_command = command.copy()
             # Add --quiet flag to reduce output verbosity
             main_command = full_command[0]
             command_args = full_command[1:] if len(full_command) > 1 else []
-            full_command = [main_command, "--quiet", *command_args]
 
             # We change the path only if this is an absolute path, otherwise we can have
             # problems with relative paths applied multiple times as DBT_PROJECT_DIR
             # is applied to dbt Core and Fusion as well (but not the dbt Cloud CLI)
             cwd_path = config.project_dir if os.path.isabs(config.project_dir) else None
-
-            # Add appropriate color disable flag based on binary type
-            color_flag = get_color_disable_flag(config.binary_type)
-            args_list = [config.dbt_path, color_flag, *full_command]
 
             process = subprocess.Popen(
                 args=args_list,
@@ -61,8 +50,6 @@ def create_dbt_codegen_tool_definitions(
 
             # Return the output directly or handle errors
             if process.returncode != 0:
-                if "dbt found" in output and "resource" in output:
-                    return f"Error: dbt-codegen package may not be installed. Run 'dbt deps' to install it.\n{output}"
                 return f"Error running dbt-codegen macro: {output}"
 
             return output or "OK"
