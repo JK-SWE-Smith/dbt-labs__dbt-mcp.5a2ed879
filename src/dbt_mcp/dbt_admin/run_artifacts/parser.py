@@ -593,10 +593,9 @@ class WarningFetcher(JobRunFetcher):
     def _deduplicate_warning_results(
         self, warnings: list[OutputResultSchema]
     ) -> list[OutputResultSchema]:
-        """Deduplicate warnings based on unique_id or message content from run_results.json."""
-        seen_unique_ids = set()
-        seen_messages = set()
         deduplicated = []
+        seen_unique_ids = set()
+        """Deduplicate warnings based on unique_id or message content from run_results.json."""
 
         for warning in warnings:
             unique_id = warning.unique_id
@@ -613,6 +612,7 @@ class WarningFetcher(JobRunFetcher):
                     deduplicated.append(warning)
 
         return deduplicated
+        seen_messages = set()
 
     def _deduplicate_log_warnings(
         self, log_warnings: list[OutputResultSchema]
