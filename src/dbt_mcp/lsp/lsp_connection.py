@@ -505,10 +505,6 @@ class SocketLSPConnection(LSPConnectionProviderProtocol):
             futures = self.state.pending_notifications.pop(lsp_event_name, None)
             if futures is not None:
                 logger.debug(f"Received event {lsp_event_name} - {message.to_dict()}")
-                # Use call_soon_threadsafe for notification futures as well
-                for future in futures:
-                    future_loop = future.get_loop()
-                    future_loop.call_soon_threadsafe(future.set_result, message.params)
 
             match lsp_event_name:
                 case LspEventName.compileComplete:

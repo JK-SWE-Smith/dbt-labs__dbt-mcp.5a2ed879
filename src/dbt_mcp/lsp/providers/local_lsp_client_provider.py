@@ -56,13 +56,9 @@ class LocalLSPClientProvider(LSPClientProvider):
         Raises:
             RuntimeError: If the connection provider fails to establish a connection
         """
-        # Get or create the shared connection (lazy initialization)
-        # The connection provider ensures only one connection is created
         connection = await self.lsp_connection_provider.get_connection()
 
-        # Create a new client instance wrapping the shared connection
-        # Multiple clients can coexist, all using the same underlying connection
         return LSPClient(
             lsp_connection=connection,
-            timeout=timeout or self.timeout,
+            timeout=timeout or None,
         )
