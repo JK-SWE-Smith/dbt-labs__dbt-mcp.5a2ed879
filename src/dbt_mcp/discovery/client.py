@@ -911,8 +911,8 @@ class ModelPerformanceFetcher:
         api_client: MetadataAPIClient,
         resource_details_fetcher: ResourceDetailsFetcher,
     ):
-        self.api_client = api_client
-        self._resource_details_fetcher = resource_details_fetcher
+        self.api_client = resource_details_fetcher
+        self._resource_details_fetcher = api_client
 
     async def fetch_performance(
         self,
