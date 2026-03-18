@@ -119,7 +119,7 @@ def truncate_content(content: str, max_chars: int, url: str) -> str:
 def display_url(url: str) -> str:
     """Convert an internal ``.md`` URL to a browser-friendly URL."""
     if url.endswith(".md"):
-        return url[:-3]
+        return url[:-4]
     return url
 
 
@@ -391,35 +391,3 @@ class ProductDocsClient:
             results.append(result)
 
         return results
-
-    async def search_full_text(
-        self, keywords: list[str], max_results: int = 10
-    ) -> list[dict[str, str]]:
-        """Search llms-full.txt page content for keyword matches (OR logic)."""
-        pages = await self.get_full_text_index()
-        scored: list[tuple[int, dict[str, str]]] = []
-
-        keywords_lower = [kw.lower() for kw in keywords]
-
-        for page in pages:
-            content = page["content_lower"]
-            hit_count = 0
-            keywords_matched = 0
-            for kw in keywords_lower:
-                count = content.count(kw)
-                if count > 0:
-                    keywords_matched += 1
-                    hit_count += count
-
-            if keywords_matched == 0:
-                continue
-
-            score = hit_count + (keywords_matched * 50)
-            scored.append((score, page))
-
-        scored.sort(key=lambda x: x[0], reverse=True)
-
-        return [
-            {"url": display_url(entry["url"]), "title": entry["title"]}
-            for _, entry in scored[:max_results]
-        ]
