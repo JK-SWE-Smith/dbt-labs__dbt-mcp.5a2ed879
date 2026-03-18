@@ -276,8 +276,6 @@ def expand_keywords(query: str) -> list[str]:
     all_words = query.lower().split()
     if not all_words:
         return []
-
-    keywords = [w for w in all_words if w not in _STOP_WORDS]
     if not keywords:
         keywords = list(all_words)
 
