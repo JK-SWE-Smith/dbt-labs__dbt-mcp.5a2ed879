@@ -366,129 +366,95 @@ class ErrorFetcher(JobRunFetcher):
 class WarningFetcher(JobRunFetcher):
     """Parser for extracting warning information from successful runs."""
 
-    async def analyze_run_warnings(self) -> dict[str, Any]:
+    async def analyze_run_warnings(self) ->dict[str, Any]:
         """Parse the run data and return all structured / log warnings with their details."""
         try:
             run_details = RunDetailsSchema.model_validate(self.run_details)
-
             if run_details.is_cancelled:
-                return self._empty_response("Run was cancelled")
-
+                return self._empty_response('Run was cancelled')
             successful_steps = self._find_successful_steps(run_details)
             if not successful_steps:
-                return self._empty_response("No successful steps found")
-
-            warning_step_models, all_log_warning_results = await self._collect_warnings(
-                successful_steps
-            )
+                return self._empty_response('No successful steps found')
+            warning_step_models, all_log_warning_results = (await self.
+                _collect_warnings(successful_steps))
             deduplicated_log_warnings = self._deduplicate_log_warnings(
-                all_log_warning_results
-            )
-            summary = self._create_summary(
-                warning_step_models, deduplicated_log_warnings
-            )
-
-            return {
-                "has_warnings": summary["total_warnings"] > 0,
-                "warning_steps": [step.model_dump() for step in warning_step_models],
-                "log_warnings": [
-                    warning.model_dump() for warning in deduplicated_log_warnings
-                ],
-                "summary": summary,
-            }
-
+                all_log_warning_results)
+            summary = self._create_summary(warning_step_models,
+                deduplicated_log_warnings)
+            return {'has_warnings': summary['total_warnings'] > 0,
+                'warning_steps': [step.model_dump() for step in
+                warning_step_models], 'log_warnings': [warning.model_dump() for
+                warning in deduplicated_log_warnings], 'summary': summary}
         except ValidationError as e:
-            logger.error(f"Schema validation failed for run {self.run_id}: {e}")
-            return self._empty_response(f"Validation failed: {e!s}")
+            logger.error(f'Schema validation failed for run {self.run_id}: {e}'
+                )
+            return self._empty_response(f'Validation failed: {e!s}')
         except Exception as e:
-            logger.error(f"Error analyzing warnings for run {self.run_id}: {e}")
+            logger.error(f'Error analyzing warnings for run {self.run_id}: {e}'
+                )
             return self._empty_response(str(e))
 
-    def _find_successful_steps(
-        self, run_details: RunDetailsSchema
-    ) -> list[RunStepSchema]:
+    def _find_successful_steps(self, run_details: RunDetailsSchema) ->list[
+        RunStepSchema]:
         """Find all successful steps in the run."""
-        return [
-            step
-            for step in run_details.run_steps
-            if step.status == STATUS_MAP[JobRunStatus.SUCCESS]
-        ]
+        successful_steps = []
+        for step in run_details.run_steps:
+            if step.status == STATUS_MAP[JobRunStatus.SUCCESS]:
+                successful_steps.append(step)
+        return successful_steps
 
-    async def _collect_warnings(
-        self, successful_steps: list[RunStepSchema]
-    ) -> tuple[list[OutputStepSchema], list[OutputResultSchema]]:
+    async def _collect_warnings(self, successful_steps: list[RunStepSchema]
+        ) ->tuple[list[OutputStepSchema], list[OutputResultSchema]]:
         """Collect warnings from all successful steps."""
-        # asyncio.gather to process steps in parallel
-        step_results = await asyncio.gather(
-            *[self._get_step_warnings(step) for step in successful_steps],
-            return_exceptions=True,
-        )
-
+        step_results = await asyncio.gather(*[self._get_step_warnings(step) for
+            step in successful_steps], return_exceptions=True)
         warning_steps: list[OutputStepSchema] = []
         all_log_warnings: list[OutputResultSchema] = []
-
         for step_result in step_results:
             if isinstance(step_result, BaseException):
-                logger.warning(f"Error processing step: {step_result}")
+                logger.warning(f'Error processing step: {step_result}')
                 continue
-
             if step_result is not None:
-                structured_warnings = [
-                    warning for warning in step_result.results if warning.unique_id
-                ]
-                step_log_warnings = [
-                    warning for warning in step_result.results if not warning.unique_id
-                ]
-
+                structured_warnings = [warning for warning in step_result.
+                    results if warning.unique_id]
+                step_log_warnings = [warning for warning in step_result.
+                    results if not warning.unique_id]
                 if structured_warnings:
-                    warning_steps.append(
-                        OutputStepSchema(
-                            target=step_result.target,
-                            step_name=step_result.step_name,
-                            finished_at=step_result.finished_at,
-                            results=structured_warnings,
-                        )
-                    )
-
+                    warning_steps.append(OutputStepSchema(target=
+                        step_result.target, step_name=step_result.step_name,
+                        finished_at=step_result.finished_at, results=
+                        structured_warnings))
                 if step_log_warnings:
                     all_log_warnings.extend(step_log_warnings)
-
         return warning_steps, all_log_warnings
 
-    async def _get_step_warnings(self, step: RunStepSchema) -> OutputStepSchema | None:
+    async def _get_step_warnings(self, step: RunStepSchema) ->(OutputStepSchema
+         | None):
         """Get warnings from a single successful step."""
         run_results_content = await self._fetch_run_results_artifact(step)
-
         result: OutputStepSchema | None = None
         if run_results_content:
-            result = self._parse_run_results_for_warnings(run_results_content, step)
+            result = self._parse_run_results_for_warnings(run_results_content,
+                step)
         else:
             result = await self._check_source_freshness_warnings(step)
-
         log_warnings = self._extract_log_warnings(step)
-
         if log_warnings:
             if result is not None:
                 combined = result.results + log_warnings
                 deduplicated = self._deduplicate_warning_results(combined)
-                result = result.model_copy(update={"results": deduplicated})
+                result = result.model_copy(update={'results': deduplicated})
             else:
                 deduplicated = self._deduplicate_warning_results(log_warnings)
-                result = OutputStepSchema(
-                    target=None,
-                    step_name=step.name,
-                    finished_at=step.finished_at,
-                    results=deduplicated,
-                )
+                result = OutputStepSchema(target=None, step_name=step.name,
+                    finished_at=step.finished_at, results=deduplicated)
         elif result is not None:
             deduplicated = self._deduplicate_warning_results(result.results)
-            result = result.model_copy(update={"results": deduplicated})
-
+            result = result.model_copy(update={'results': deduplicated})
         return result
 
-    def _parse_run_results_for_warnings(
-        self, run_results_content: str, step: RunStepSchema
-    ) -> OutputStepSchema | None:
+    def _parse_run_results_for_warnings(self, run_results_content: str,
+        step: RunStepSchema) ->(OutputStepSchema | None):
         """Parse run_results.json content and extract structured warnings."""
         try:
             run_results = RunResultsArtifactSchema.model_validate_json(
@@ -497,191 +463,118 @@ class WarningFetcher(JobRunFetcher):
             warnings = self._extract_warnings_from_results(run_results.results)
 
             if warnings:
+                target = run_results.args.target if run_results.args else None
                 return OutputStepSchema(
-                    target=run_results.args.target if run_results.args else None,
+                    target=target,
                     step_name=step.name,
                     finished_at=step.finished_at,
                     results=warnings,
                 )
             return None
-        except (ValidationError, Exception) as e:
-            logger.warning(f"run_results.json parsing failed: {e}")
+
+        except ValidationError as e:
+            logger.debug(f"run_results.json validation failed: {e}")
+            return None
+        except Exception as e:
+            logger.debug(f"run_results.json parsing failed: {e}")
             return None
 
-    def _extract_warnings_from_results(
-        self, results: list[RunResultSchema]
-    ) -> list[OutputResultSchema]:
+    def _extract_warnings_from_results(self, results: list[RunResultSchema]
+        ) ->list[OutputResultSchema]:
         """Extract warning results from run results."""
         warnings = []
         for result in results:
             if result.status == RunResultsStatus.WARN.value:
-                warnings.append(
-                    OutputResultSchema(
-                        unique_id=result.unique_id,
-                        relation_name=result.relation_name or "No database relation",
-                        message=result.message or "Warning detected",
-                        status="warn",
-                        compiled_code=result.compiled_code,
-                    )
+                relation_name = (
+                    result.relation_name
+                    if result.relation_name is not None
+                    else "No database relation"
                 )
+                warning = OutputResultSchema(
+                    unique_id=result.unique_id,
+                    relation_name=relation_name,
+                    message=result.message or "",
+                    status=result.status,
+                )
+                warnings.append(warning)
         return warnings
 
-    async def _check_source_freshness_warnings(
-        self, step: RunStepSchema
-    ) -> OutputStepSchema | None:
+    async def _check_source_freshness_warnings(self, step: RunStepSchema) ->(
+        OutputStepSchema | None):
         """Check for source freshness warnings in sources.json artifact."""
-        return await self._check_source_freshness_results(
-            step=step,
-            status_filter=["warn"],
-            message_prefix="Source freshness warning",
-            result_status="warn",
-        )
+        return await self._check_source_freshness_results(step=step,
+            status_filter=['warn'], message_prefix=
+            'Source freshness warning', result_status='warn')
 
-    def _extract_log_warnings(self, step: RunStepSchema) -> list[OutputResultSchema]:
+    def _extract_log_warnings(self, step: RunStepSchema) ->list[
+        OutputResultSchema]:
         """Extract warnings from step logs, matching on [WARNING] log entries."""
         if not step.logs:
             return []
 
-        if "[WARNING]" not in step.logs:
-            return []
-
-        # TODO: Fusion logs differ from core (currently core only)
-        # Need to explore and implement a solution for this
-
-        # Remove ANSI color codes to focus on text
-        ansi_escape = re.compile(r"\x1b\[[0-9;]*m")
-        clean_logs = ansi_escape.sub("", step.logs)
-        lines = clean_logs.split("\n")
         warnings = []
-        warning_pattern = r"\[WARNING\]"  # Standard warning log pattern in dbt Platform
+        warning_pattern = re.compile(r'^\[WARNING\]', re.IGNORECASE)
 
-        i = 0
-        while i < len(lines):
-            line = lines[i]
-
-            if re.search(warning_pattern, line, re.IGNORECASE):
-                message_lines = [line]
-                j = i + 1
-
-                # Capture continuation lines until next log entry or 5-line limit
-                while j < len(lines):
-                    next_line = lines[j]
-                    # Timestamp pattern (HH:MM:SS) marks start of new log entry
-                    if (
-                        re.match(r"^\d{2}:\d{2}:\d{2}\s", next_line)
-                        or len(message_lines) >= 5
-                    ):
-                        break
-                    message_lines.append(next_line)
-                    j += 1
-
-                warnings.append(
-                    OutputResultSchema(
-                        unique_id=None,
-                        relation_name=None,
-                        message="\n".join(message_lines).strip(),
-                        status="warn",
-                    )
-                )
-
-                i = j
-            else:
-                i += 1
+        for line in step.logs.splitlines():
+            if warning_pattern.match(line):
+                warnings.append(OutputResultSchema(
+                    unique_id=None,
+                    relation_name=None,
+                    message=line,
+                ))
 
         return warnings
 
-    def _deduplicate_warning_results(
-        self, warnings: list[OutputResultSchema]
-    ) -> list[OutputResultSchema]:
+    def _deduplicate_warning_results(self, warnings: list[OutputResultSchema]
+        ) ->list[OutputResultSchema]:
         """Deduplicate warnings based on unique_id or message content from run_results.json."""
-        seen_unique_ids = set()
-        seen_messages = set()
-        deduplicated = []
+        seen: dict[str, OutputResultSchema] = {}
 
         for warning in warnings:
-            unique_id = warning.unique_id
-            message = warning.message or ""
+            key = warning.unique_id if warning.unique_id else warning.message
+            if key and key not in seen:
+                seen[key] = warning
 
-            if unique_id:
-                if unique_id not in seen_unique_ids:
-                    seen_unique_ids.add(unique_id)
-                    deduplicated.append(warning)
-            else:
-                normalized_message = " ".join(message.split()).lower()
-                if normalized_message and normalized_message not in seen_messages:
-                    seen_messages.add(normalized_message)
-                    deduplicated.append(warning)
+        return list(seen.values())
 
-        return deduplicated
-
-    def _deduplicate_log_warnings(
-        self, log_warnings: list[OutputResultSchema]
-    ) -> list[OutputResultSchema]:
+    def _deduplicate_log_warnings(self, log_warnings: list[OutputResultSchema]
+        ) ->list[OutputResultSchema]:
         """Deduplicate log warnings based on first line of text message content."""
-
-        # Trade-off w/ current approach:
-        # There is a chance that two different warnings with same first line get deduplicated
-        # For example, if two deprecation warnings have an identical first line
-        # but differ later in the nodes they refer to
-        # However, so far in testing, this has not been an issue and greatly reduces noise
-        # between repeated warnings in logs in multi-step runs
-
-        seen_warning_keys = set()
-        deduplicated = []
+        seen: dict[str, OutputResultSchema] = {}
 
         for warning in log_warnings:
-            message = warning.message or ""
-            # Use only first line as the "core" identifier for deduplication
-            first_line = message.split("\n")[0] if message else ""
-            # Strip timestamps so same warning at different times matches
-            first_line_clean = re.sub(r"^\d{2}:\d{2}:\d{2}\s+", "", first_line)
-            # Normalize whitespace and case for matching
-            normalized_key = " ".join(first_line_clean.split()).lower()
+            if warning.message:
+                first_line = warning.message.split('\n')[0]
+                if first_line not in seen:
+                    seen[first_line] = warning
 
-            if normalized_key and normalized_key not in seen_warning_keys:
-                seen_warning_keys.add(normalized_key)
-                deduplicated.append(warning)
+        return list(seen.values())
 
-        return deduplicated
-
-    def _create_summary(
-        self,
-        warning_steps: list[OutputStepSchema],
-        log_warning_steps: list[OutputResultSchema],
-    ) -> dict[str, int]:
+    def _create_summary(self, warning_steps: list[OutputStepSchema],
+        log_warning_steps: list[OutputResultSchema]) ->dict[str, int]:
         """Create a summary of warning counts."""
-        test_warnings = 0
-        freshness_warnings = 0
-
-        for step_result in warning_steps:
-            for warning in step_result.results:
-                unique_id = warning.unique_id or ""
-                if "test." in unique_id:
-                    test_warnings += 1
-                elif "source." in unique_id:
-                    freshness_warnings += 1
-
-        log_warnings = len(log_warning_steps)
-        total_warnings = test_warnings + freshness_warnings + log_warnings
+        structured_warning_count = sum(
+            len(step.results) for step in warning_steps
+        )
+        log_warning_count = len(log_warning_steps)
 
         return {
-            "total_warnings": total_warnings,
-            "test_warnings": test_warnings,
-            "freshness_warnings": freshness_warnings,
-            "log_warnings": log_warnings,
+            'total_warnings': structured_warning_count + log_warning_count,
+            'structured_warnings': structured_warning_count,
+            'log_warnings': log_warning_count,
         }
 
-    def _empty_response(self, reason: str = "No warnings found") -> dict[str, Any]:
+    def _empty_response(self, reason: str='No warnings found') ->dict[str, Any
+        ]:
         """Return an empty warning response with a reason."""
         return {
-            "has_warnings": False,
-            "warning_steps": [],
-            "log_warnings": [],
-            "summary": {
-                "total_warnings": 0,
-                "test_warnings": 0,
-                "freshness_warnings": 0,
-                "log_warnings": 0,
+            'has_warnings': False,
+            'warning_steps': [],
+            'log_warnings': [],
+            'summary': {
+                'total_warnings': 0,
+                'structured_warnings': 0,
+                'log_warnings': 0,
             },
-            "message": reason,
+            'reason': reason,
         }
