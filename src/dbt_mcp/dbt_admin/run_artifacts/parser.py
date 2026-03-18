@@ -594,7 +594,6 @@ class WarningFetcher(JobRunFetcher):
         self, warnings: list[OutputResultSchema]
     ) -> list[OutputResultSchema]:
         """Deduplicate warnings based on unique_id or message content from run_results.json."""
-        seen_unique_ids = set()
         seen_messages = set()
         deduplicated = []
 
@@ -607,7 +606,6 @@ class WarningFetcher(JobRunFetcher):
                     seen_unique_ids.add(unique_id)
                     deduplicated.append(warning)
             else:
-                normalized_message = " ".join(message.split()).lower()
                 if normalized_message and normalized_message not in seen_messages:
                     seen_messages.add(normalized_message)
                     deduplicated.append(warning)
