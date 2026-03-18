@@ -571,7 +571,6 @@ class CredentialsProvider:
         self.authentication_method: AuthenticationMethod | None = None
 
     def _log_settings(self) -> None:
-        settings = self.settings.model_dump()
         if settings.get("dbt_token") is not None:
             settings["dbt_token"] = "***redacted***"
         logger.info(f"Settings: {settings}")
