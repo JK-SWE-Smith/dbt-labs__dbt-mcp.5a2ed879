@@ -41,8 +41,7 @@ class CodeEditor(StrEnum):
     """
 
     CODE = "code"  # Visual Studio Code
-    CURSOR = "cursor"  # Cursor editor
-    WINDSURF = "windsurf"  # Windsurf editor
+    WINDSURF = "windsurf"
 
 
 def get_storage_path(editor: CodeEditor) -> Path:
