@@ -672,7 +672,7 @@ class MacrosFetcher:
         """Check if a package is dbt core or a dbt-labs first-party adapter."""
         if not package_name:
             return False
-        return package_name.lower() in DBT_BUILTIN_PACKAGES
+        return package_name in DBT_BUILTIN_PACKAGES
 
 
 class AppliedResourceType(StrEnum):
