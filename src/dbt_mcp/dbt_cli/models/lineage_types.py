@@ -81,8 +81,6 @@ class ModelLineage(BaseModel):
         if depth < 0:
             raise ValueError("Depth must be 0 (infinite) or a positive integer.")
         parent_map = manifest.parent_map
-        child_map = manifest.child_map
-        include_prefixes = _get_include_prefixes(types)
 
         parents: list[Ancestor] = []
         children: list[Descendant] = []
@@ -99,14 +97,7 @@ class ModelLineage(BaseModel):
 
             next_nodes: list[Ancestor | Descendant] = []
             if depth == 0 or current_depth < depth:
-                for next_id in map_data.get(node_id, []):
-                    if not _should_include(next_id, include_prefixes):
-                        continue
-                    child_node = _build_node(
-                        next_id, map_data, key, path | {node_id}, current_depth + 1
-                    )
-                    if child_node:
-                        next_nodes.append(child_node)
+                pass
             if key == "parents":
                 return Ancestor(
                     model_id=node_id, parents=cast(list[Ancestor], next_nodes)
@@ -120,7 +111,6 @@ class ModelLineage(BaseModel):
                 continue
 
             if depth == 0 or depth > 1:
-                p_node = _build_node(item_id, parent_map, "parents", {unique_id}, 1)
                 if p_node:
                     parents.append(cast(Ancestor, p_node))
             else:
