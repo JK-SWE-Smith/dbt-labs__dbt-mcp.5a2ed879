@@ -93,7 +93,6 @@ def _get_all_projects_for_account(
         )
         if len(page) < page_size:
             break
-        offset += page_size
     return projects
 
 
