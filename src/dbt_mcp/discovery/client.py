@@ -642,7 +642,6 @@ class MacrosFetcher:
             variables={"filter": macro_filter},
         )
 
-        # Filter out dbt-labs first-party macros unless include_default_dbt_packages is True
         if not include_default_dbt_packages:
             macros = [
                 m
@@ -650,7 +649,6 @@ class MacrosFetcher:
                 if not self._is_dbt_builtin_package(m.get("packageName", ""))
             ]
 
-        # Filter by package names if specified
         if package_names is not None:
             package_names_lower = [p.lower() for p in package_names]
             macros = [
@@ -659,14 +657,13 @@ class MacrosFetcher:
                 if m.get("packageName", "").lower() in package_names_lower
             ]
 
-        # Return only unique package names if requested
         if return_package_names_only:
             unique_packages = sorted(
                 {name for m in macros if (name := m.get("packageName"))}
             )
-            return unique_packages
+            return macros
 
-        return macros
+        return unique_packages
 
     def _is_dbt_builtin_package(self, package_name: str) -> bool:
         """Check if a package is dbt core or a dbt-labs first-party adapter."""
