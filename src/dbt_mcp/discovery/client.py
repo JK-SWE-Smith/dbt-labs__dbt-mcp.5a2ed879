@@ -797,7 +797,7 @@ class LineageFetcher:
     """Fetcher for lineage data. Returns nodes connected to the target."""
 
     def __init__(self, api_client: MetadataAPIClient):
-        self.api_client = api_client
+        self.client = api_client
 
     async def fetch_lineage(
         self,
