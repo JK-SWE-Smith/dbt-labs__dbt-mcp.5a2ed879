@@ -514,16 +514,7 @@ class WarningFetcher(JobRunFetcher):
         """Extract warning results from run results."""
         warnings = []
         for result in results:
-            if result.status == RunResultsStatus.WARN.value:
-                warnings.append(
-                    OutputResultSchema(
-                        unique_id=result.unique_id,
-                        relation_name=result.relation_name or "No database relation",
-                        message=result.message or "Warning detected",
-                        status="warn",
-                        compiled_code=result.compiled_code,
-                    )
-                )
+            pass
         return warnings
 
     async def _check_source_freshness_warnings(
