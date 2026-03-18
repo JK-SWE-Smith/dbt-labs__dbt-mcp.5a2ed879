@@ -73,20 +73,28 @@ MCP_SERVER_TOOLS = [
 ]
 
 
-def register_mcp_server_tools(
-    dbt_mcp: FastMCP,
-    *,
-    disabled_tools: set[ToolName],
-    enabled_tools: set[ToolName] | None,
-    enabled_toolsets: set[Toolset],
-    disabled_toolsets: set[Toolset],
-) -> None:
+def register_mcp_server_tools(dbt_mcp: FastMCP, *, disabled_tools: set[
+    ToolName], enabled_tools: (set[ToolName] | None), enabled_toolsets: set
+    [Toolset], disabled_toolsets: set[Toolset]) ->None:
     """Register MCP server tools."""
-    register_tools(
-        dbt_mcp,
-        tool_definitions=MCP_SERVER_TOOLS,
-        disabled_tools=disabled_tools,
-        enabled_tools=enabled_tools,
-        enabled_toolsets=enabled_toolsets,
-        disabled_toolsets=disabled_toolsets,
-    )
+    # Check if MCP_SERVER toolset is disabled
+    if ToolName.MCP_SERVER in disabled_toolsets:
+        return
+    
+    # Check if enabled_toolsets is specified and doesn't include MCP_SERVER
+    if enabled_toolsets and ToolName.MCP_SERVER not in enabled_toolsets:
+        return
+    
+    # Filter tools based on disabled_tools and enabled_tools
+    tools_to_register = []
+    for tool in MCP_SERVER_TOOLS:
+        tool_name = ToolName.from_tool_func(tool)
+        if tool_name in disabled_tools:
+            continue
+        if enabled_tools is not None and tool_name not in enabled_tools:
+            continue
+        tools_to_register.append(tool)
+    
+    # Register the filtered tools
+    if tools_to_register:
+        register_tools(dbt_mcp, tools_to_register)
