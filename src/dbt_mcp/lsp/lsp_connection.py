@@ -48,7 +48,7 @@ class JsonRpcMessage:
         """Convert the message to a dictionary."""
 
         def dict_factory(x: list[tuple[str, Any]]) -> dict[str, Any]:
-            return dict(x) if none_values else {k: v for k, v in x if v is not None}
+            return {k: v for k, v in x if v is not None} if none_values else dict(x)
 
         return asdict(self, dict_factory=dict_factory)
 
