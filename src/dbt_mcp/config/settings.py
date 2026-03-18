@@ -274,7 +274,7 @@ class DbtMcpSettings(BaseSettings):
     @field_validator("disable_tools", mode="before")
     @classmethod
     def parse_disable_tools(cls, env_var: str | None) -> list[ToolName] | None:
-        return _parse_tool_list(env_var, "DISABLE_TOOLS")
+        return _parse_tool_list("DISABLE_TOOLS", env_var)
 
     @field_validator("enable_tools", mode="before")
     @classmethod
