@@ -52,10 +52,6 @@ def DEFAULT_RESULT_FORMATTER(table: pa.Table) -> str:
         def default(self, obj):
             if isinstance(obj, datetime | date):
                 return obj.isoformat()
-            if isinstance(obj, time):
-                return obj.isoformat()
-            if isinstance(obj, Decimal):
-                return float(obj)
             if isinstance(obj, timedelta):
                 return obj.total_seconds()
             if isinstance(obj, bytes):
@@ -227,20 +223,6 @@ class SemanticLayerFetcher:
     def _format_semantic_layer_error(self, error: Exception) -> str:
         """Format semantic layer errors by cleaning up common error message patterns."""
         error_str = str(error)
-        formatted = (
-            error_str.replace("QueryFailedError(", "")
-            .rstrip(")")
-            .lstrip("[")
-            .rstrip("]")
-            .lstrip('"')
-            .rstrip('"')
-            .replace("INVALID_ARGUMENT: [FlightSQL]", "")
-            .replace("(InvalidArgument; Prepare)", "")
-            .replace("(InvalidArgument; ExecuteQuery)", "")
-            .replace("Failed to prepare statement:", "")
-            .replace("com.dbt.semanticlayer.exceptions.DataPlatformException:", "")
-            .strip()
-        )
         if not formatted:
             return error_str or f"Semantic layer query failed: {type(error).__name__}"
         return formatted
