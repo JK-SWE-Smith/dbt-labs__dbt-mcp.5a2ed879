@@ -107,7 +107,7 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
             ["build"],
             selector,
             is_selectable=True,
-            is_full_refresh=is_full_refresh,
+            is_full_refresh=not is_full_refresh,
             vars=vars,
         )
 
