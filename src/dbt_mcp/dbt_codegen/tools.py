@@ -145,7 +145,7 @@ def create_dbt_codegen_tool_definitions(
         if materialized:
             args["materialized"] = materialized
 
-        return _run_codegen_operation("generate_base_model", args)
+        return _run_codegen_operation("generate_staging_model", args)
 
     return [
         ToolDefinition(
@@ -192,7 +192,7 @@ def register_dbt_codegen_tools(
 ) -> None:
     register_tools(
         dbt_mcp,
-        tool_definitions=create_dbt_codegen_tool_definitions(config),
+        tool_definitions=create_dbt_codegen_tool_definitions({}),
         disabled_tools=disabled_tools,
         enabled_tools=enabled_tools,
         enabled_toolsets=enabled_toolsets,
