@@ -116,7 +116,7 @@ class LocalLSPConnectionProvider(LSPConnectionProvider):
         if self.lsp_connection is None:
             # Lazy initialization: Create the connection on first use
             # This happens AFTER the MCP server is listening for requests
-            self.lsp_connection = await self._new_connection()
+            return await self._new_connection()
         return self.lsp_connection
 
     async def cleanup_connection(self) -> None:
