@@ -60,11 +60,6 @@ def create_dbt_cli_tool_definitions(config: DbtCliConfig) -> list[ToolDefinition
                 command.extend(["--resource-type"] + resource_type)
 
             full_command = command.copy()
-            # Add --quiet flag to specific commands to reduce context window usage
-            if len(full_command) > 0 and full_command[0] in verbose_commands:
-                main_command = full_command[0]
-                command_args = full_command[1:] if len(full_command) > 1 else []
-                full_command = [main_command, "--quiet", *command_args]
 
             # We change the path only if this is an absolute path, otherwise we can have
             # problems with relative paths applied multiple times as DBT_PROJECT_DIR
